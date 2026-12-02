@@ -289,6 +289,50 @@ test('reviews a two-row import, shares a shelf, and restores a backup on mobile'
   expect((await library.json()).bookshelves).toHaveLength(2);
 });
 
+test('hides a cleared shelf section name after saving and reloading', async ({ page }, testInfo) => {
+  const phone = testInfo.project.name === 'mobile-viewport';
+  const registration = await page.request.post('/api/auth/register', {
+    data: {
+      username: `label_${phone ? 'phone' : 'desktop'}_${Date.now()}`,
+      password: 'LibraryPassword123',
+      seedSamples: false,
+    },
+  });
+  expect(registration.ok()).toBe(true);
+  await page.goto('/');
+
+  const cabinet = page.getByTestId('bookshelf-cabinet');
+  const plaques = cabinet.locator('.shelf-brass-plaque:visible');
+  const map = page.getByRole('navigation', { name: 'Bookcase map' });
+  await expect(plaques.getByText('Upper Left', { exact: true })).toBeVisible();
+  if (phone) await expect(map.getByText('Upper Left', { exact: true })).toBeVisible();
+
+  if (phone) {
+    await page.getByTestId('account-menu-btn').click();
+    await page.getByRole('menuitem', { name: 'Customize bookshelf' }).click();
+  } else {
+    await page.getByTestId('open-customizer-btn').click();
+  }
+  const customizer = page.getByRole('dialog', { name: 'Customize Bookshelf' });
+  await customizer.getByRole('button', { name: 'Architecture & Sort' }).click();
+  await customizer.getByPlaceholder('Compartment 1 plaque label').first().fill('');
+  await customizer.getByRole('button', { name: 'Apply Changes' }).click();
+  await expect(customizer).toBeHidden();
+  await page.reload();
+
+  await expect(cabinet).toBeVisible();
+  await expect(plaques.getByText(/^(Upper Left|Level 1, column 1)$/)).toHaveCount(0);
+  if (phone) {
+    await expect(map.getByText('Level 1, column 1', { exact: true })).toHaveCount(0);
+    await expect(map.getByText('1 of 5 compartments')).toBeVisible();
+    await map.getByRole('button', { name: 'Show Upper Right' }).click();
+    await expect(plaques.getByText('Upper Right', { exact: true })).toBeVisible();
+    const unnamedCompartment = map.getByRole('button', { name: 'Show Level 1, column 1' });
+    await unnamedCompartment.click();
+    await expect(unnamedCompartment).toHaveAttribute('aria-pressed', 'true');
+  }
+});
+
 test('locates a book across bookcases and opens details separately', async ({ page }, testInfo) => {
   const phone = testInfo.project.name === 'mobile-viewport';
   const username = 'browse_' + (phone ? 'phone_' : 'desktop_') + Date.now();

@@ -205,7 +205,7 @@ export function Bookshelf({
   const selectedComp = match?.compartment;
   const currentComp =
     compartments.find((comp) => comp.id === phoneCompartmentId) ?? compartments[0];
-  const label = (comp: ShelfCompartmentDto) =>
+  const describeCompartment = (comp: ShelfCompartmentDto) =>
     comp.settings.label || `Level ${comp.row + 1}, column ${comp.column + 1}`;
 
   React.useLayoutEffect(() => {
@@ -489,7 +489,9 @@ export function Bookshelf({
         {!forExport && currentComp && (
           <nav className="compartment-nav sm:hidden" aria-label="Bookcase map">
             <div className="min-w-0">
-              <p className="font-display text-xl">{label(currentComp)}</p>
+              {currentComp.settings.label && (
+                <p className="font-display text-xl">{currentComp.settings.label}</p>
+              )}
               <p className="text-xs ui-text-secondary">
                 {compartments.indexOf(currentComp) + 1} of {compartments.length} compartments
               </p>
@@ -502,7 +504,7 @@ export function Bookshelf({
                       type="button"
                       key={comp.id}
                       style={{ flexGrow: comp.widthRatio }}
-                      aria-label={`Show ${label(comp)}`}
+                      aria-label={`Show ${describeCompartment(comp)}`}
                       aria-pressed={comp.id === currentComp.id}
                       onClick={() => {
                         setPhoneCompartmentId(comp.id);
@@ -595,15 +597,11 @@ export function Bookshelf({
                               data-phone-current={comp.id === currentComp?.id || undefined}
                               style={{ flexGrow: comp.widthRatio, flexBasis: 0 }}
                             >
-                              {comp.settings.label ? (
+                              {comp.settings.label && (
                                 <span className="shelf-brass-plaque">
                                   {comp.settings.label}
                                 </span>
-                              ) : currentComp?.id === comp.id ? (
-                                <span className="shelf-brass-plaque sm:hidden">
-                                  {label(comp)}
-                                </span>
-                              ) : null}
+                              )}
                             </div>
                           </React.Fragment>
                         ))}
@@ -632,7 +630,7 @@ export function Bookshelf({
             <div className="min-w-0 flex-1" role="status">
               <p className="font-display text-lg leading-tight">{selected.book.title}</p>
               <p className="text-xs ui-text-secondary">
-                {bookshelf.name} · {label(selectedComp)} ·{' '}
+                {bookshelf.name} · {describeCompartment(selectedComp)} ·{' '}
                 {ordinal(
                   selectedComp.books.findIndex((book) => book.id === selected.id) + 1
                 )}{' '}
