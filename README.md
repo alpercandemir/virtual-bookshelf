@@ -13,6 +13,10 @@ I built The Virtual Bookshelf to keep track of the books on my physical shelves.
 - **See what you’ve been reading.** The spotlight below the bookcase highlights finished books, four- and five-star reads, or books with notes while keeping each spine in place.
 - **Share or back up the collection.** **Share shelf** saves a bookcase as a PNG. The account menu exports the whole library as JSON and can restore the shelves as copies.
 
+![The Studio Inspector panel open beside an Antique Study walnut bookcase, showing room themes, cabinet architecture, and wood finishes](docs/screenshots/customize-shelf.webp)
+
+![The Command+K search dialog filtering books in the library with Show on shelf and Open details actions](docs/screenshots/find-book.webp)
+
 ## Inside a book
 
 Click a spine and drag the book to rotate it through 360°. The inspector shows the cover, spine, and back at the edition’s proportions. In **Details**, you can check the publisher, ISBN, and dimensions, mark your reading progress, leave a star rating, or jot down a favorite passage. Dimensions are labeled as estimates when the catalog lacks measurements.
@@ -56,4 +60,12 @@ Vite serves the frontend at [http://localhost:5173](http://localhost:5173) and p
 
 Run `npm test` for unit, API, and component tests. For browser tests, install Chromium with `npx playwright install chromium`, then run `npm run test:e2e`.
 
-The app uses React and CSS 3D for the bookcase, Fastify and Prisma for the API, and a shared TypeScript workspace for edition data and sizing. [Architecture notes](docs/ARCHITECTURE.md)
+## Tech stack
+
+The project is an npm workspaces TypeScript monorepo (`frontend`, `backend`, `packages/shared`). See [Architecture notes](docs/ARCHITECTURE.md) for design decisions and schema details.
+
+- **Frontend:** React 19, TypeScript, Vite 7, Tailwind CSS v4, layered CSS 3D transforms, `@dnd-kit` for drag-and-drop, `lucide-react` icons, and `html-to-image` for PNG shelf exports.
+- **Backend:** Node.js (22.12+), Fastify 5, Prisma ORM, SQLite, and Zod for request validation.
+- **Shared workspace (`packages/shared`):** ISBN-10/ISBN-13 normalization, physical dimension estimation, spine visual synthesis, and shared Zod schemas.
+- **External integrations:** Google Books API and Open Library API (with circuit-breaker failover and an SSRF-safe cover proxy), plus Google Gemini for shelf photo scanning.
+- **Testing & deployment:** Vitest, Testing Library, Playwright for end-to-end browser tests, and Docker Compose for single-container deployment.
