@@ -4,7 +4,7 @@ I built The Virtual Bookshelf to keep track of the books on my physical shelves.
 
 [Open the live bookshelf](https://honeybooks.138.2.168.194.sslip.io/)
 
-![Two rows of the 2026 Books birch bookcase, with 43 volumes and a mix of stacked and vertical spine titles](docs/screenshots/bookshelf.webp)
+![Two rows of the 2026 Books birch bookcase, with 48 volumes and a mix of stacked and vertical spine titles](docs/screenshots/bookshelf.webp)
 
 ## Around the bookcase
 
@@ -13,7 +13,7 @@ I built The Virtual Bookshelf to keep track of the books on my physical shelves.
 - **See what you’ve been reading.** The spotlight below the bookcase highlights finished books, four- and five-star reads, or books with notes while keeping each spine in place.
 - **Share or back up the collection.** **Share shelf** saves a bookcase as a PNG. The account menu exports the whole library as JSON and can restore the shelves as copies.
 
-![The Studio Inspector panel open beside an Antique Study walnut bookcase, showing room themes, cabinet architecture, and wood finishes](docs/screenshots/customize-shelf.webp)
+![The Studio Inspector panel open beside the 2026 Books birch bookcase in the Nordic Minimal theme, showing room themes, cabinet architecture, and wood finishes](docs/screenshots/customize-shelf.webp)
 
 ![The Command+K search dialog filtering books in the library with Show on shelf and Open details actions](docs/screenshots/find-book.webp)
 
