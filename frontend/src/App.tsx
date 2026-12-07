@@ -19,6 +19,7 @@ import {
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { BookshelfProvider, useBookshelf } from './context/BookshelfContext';
 import { AuthScreen } from './components/auth/AuthScreen';
+import { AdminPanelModal } from './components/admin/AdminPanelModal';
 import { TopToolbar } from './components/layout/TopToolbar';
 import { ToastRegion } from './components/layout/ToastRegion';
 import { Bookshelf } from './components/bookshelf/Bookshelf';
@@ -79,6 +80,7 @@ function LibraryWorkspace() {
   );
   const [customizerOpen, setCustomizerOpen] = useState(false);
   const [createShelfOpen, setCreateShelfOpen] = useState(false);
+  const [adminPanelOpen, setAdminPanelOpen] = useState(false);
   const [sharingShelf, setSharingShelf] = useState<BookshelfDto | null>(null);
   const [libraryFindOpen, setLibraryFindOpen] = useState(false);
   const [spotlight, setSpotlight] = useState<ShelfSpotlightMode>('all');
@@ -110,6 +112,7 @@ function LibraryWorkspace() {
         searchOpen ||
         customizerOpen ||
         createShelfOpen ||
+        adminPanelOpen ||
         libraryFindOpen ||
         sharingShelf
       ) {
@@ -132,6 +135,7 @@ function LibraryWorkspace() {
     searchOpen,
     customizerOpen,
     createShelfOpen,
+    adminPanelOpen,
     libraryFindOpen,
     sharingShelf,
     goToPrevShelf,
@@ -305,6 +309,7 @@ function LibraryWorkspace() {
         onLibraryRestore={refreshBookshelf}
         onToast={pushToast}
         onSeedSamples={() => seedSamples(bookshelf.id)}
+        onOpenAdminPanel={user.isAdmin ? () => setAdminPanelOpen(true) : undefined}
         onLogout={logout}
       />
 
@@ -645,6 +650,15 @@ function LibraryWorkspace() {
         onClose={() => setCreateShelfOpen(false)}
         onCreate={createBookshelf}
       />
+
+      {user.isAdmin && (
+        <AdminPanelModal
+          open={adminPanelOpen}
+          currentUser={user}
+          onClose={() => setAdminPanelOpen(false)}
+          onToast={pushToast}
+        />
+      )}
 
       <ToastRegion toasts={toasts} onDismiss={dismissToast} />
     </div>

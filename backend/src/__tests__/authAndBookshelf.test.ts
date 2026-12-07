@@ -7,12 +7,35 @@ import { PrismaClient } from '@prisma/client';
 import type { BookshelfDto } from '@bookshelf/shared';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../app.js';
+import { hashPassword } from '../lib/password.js';
+import { createDefaultBookshelfForUser } from '../services/bookshelfService.js';
 
 function extractCookie(setCookieHeader: string | string[] | undefined): string {
   if (!setCookieHeader) return '';
   const list = Array.isArray(setCookieHeader) ? setCookieHeader : [setCookieHeader];
   const sessionCookie = list.find((c) => c.startsWith('bookshelf_session='));
   return sessionCookie ? sessionCookie.split(';')[0] : '';
+}
+
+async function createAndLoginUser(
+  prisma: PrismaClient,
+  app: FastifyInstance,
+  username: string,
+  password: string,
+  seedSamples = false,
+  isAdmin = false
+) {
+  const passwordHash = await hashPassword(password);
+  const user = await prisma.user.create({
+    data: { username: username.trim().toLowerCase(), passwordHash, isAdmin },
+  });
+  await createDefaultBookshelfForUser(prisma, user.id, { seedSamples });
+  const loginRes = await app.inject({
+    method: 'POST',
+    url: '/api/auth/login',
+    payload: { username, password },
+  });
+  return { user, loginRes, cookie: extractCookie(loginRes.headers['set-cookie']) };
 }
 
 describe('Phase 1: Authentication & Bookshelf Foundation', () => {
@@ -46,15 +69,23 @@ describe('Phase 1: Authentication & Bookshelf Foundation', () => {
     else process.env.UPLOADS_DIR = previousUploadsDir;
   });
 
-  it('registers a user, hashes password securely, sets HTTP-only cookie, and isolates per-user shelves', async () => {
-    const reg = await app.inject({
+  it('disables self-registration, signs in existing users with HTTP-only cookies, and isolates per-user shelves', async () => {
+    const disabledReg = await app.inject({
       method: 'POST',
       url: '/api/auth/register',
       payload: { username: 'alice_reader', password: 'StrongPassword123', seedSamples: false },
     });
-    expect(reg.statusCode).toBe(201);
-    const setCookie = reg.headers['set-cookie'];
-    const cookieStr = extractCookie(setCookie);
+    expect(disabledReg.statusCode).toBe(404);
+
+    const { loginRes, cookie: cookieStr } = await createAndLoginUser(
+      prisma,
+      app,
+      'alice_reader',
+      'StrongPassword123',
+      false
+    );
+    expect(loginRes.statusCode).toBe(200);
+    const setCookie = loginRes.headers['set-cookie'];
     expect(cookieStr).toContain('bookshelf_session=');
     expect(String(setCookie)).toContain('HttpOnly');
 
@@ -192,12 +223,14 @@ describe('Phase 1: Authentication & Bookshelf Foundation', () => {
 
   it('issues 1-year (365-day) sessions by default and slides expiring sessions forward', async () => {
     const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
-    const reg = await app.inject({
-      method: 'POST',
-      url: '/api/auth/register',
-      payload: { username: 'long_session_user', password: 'StrongPassword123', seedSamples: false },
-    });
-    expect(reg.statusCode).toBe(201);
+    const { loginRes: reg, cookie: cookieStr } = await createAndLoginUser(
+      prisma,
+      app,
+      'long_session_user',
+      'StrongPassword123',
+      false
+    );
+    expect(reg.statusCode).toBe(200);
     const setCookieHeader = String(reg.headers['set-cookie']);
     expect(setCookieHeader).toContain(`Max-Age=${ONE_YEAR_SECONDS}`);
     expect(setCookieHeader).toContain('Expires=');
@@ -215,7 +248,6 @@ describe('Phase 1: Authentication & Bookshelf Foundation', () => {
       data: { expiresAt: tenDaysFromNow },
     });
 
-    const cookieStr = extractCookie(reg.headers['set-cookie']);
     const meRes = await app.inject({
       method: 'GET',
       url: '/api/auth/me',
@@ -231,17 +263,19 @@ describe('Phase 1: Authentication & Bookshelf Foundation', () => {
   });
 
   it('exports one account and restores independent copies with reading data and uploaded art', async () => {
-    const register = async (username: string, seedSamples: boolean) => {
-      const response = await app.inject({
-        method: 'POST',
-        url: '/api/auth/register',
-        payload: { username, password: 'Password1234', seedSamples },
-      });
-      expect(response.statusCode).toBe(201);
-      return { cookie: extractCookie(response.headers['set-cookie']) };
+    const createAccount = async (username: string, seedSamples: boolean) => {
+      const { loginRes, cookie } = await createAndLoginUser(
+        prisma,
+        app,
+        username,
+        'Password1234',
+        seedSamples
+      );
+      expect(loginRes.statusCode).toBe(200);
+      return { cookie };
     };
-    const source = await register('backup_source', true);
-    const target = await register('backup_target', false);
+    const source = await createAccount('backup_source', true);
+    const target = await createAccount('backup_target', false);
     const sourceLibrary = (await app.inject({ method: 'GET', url: '/api/bookshelves', headers: source })).json();
     const sourceShelf: BookshelfDto = sourceLibrary.bookshelves[0];
     const book = sourceShelf.compartments.flatMap((comp) => comp.books)[0];
@@ -288,5 +322,106 @@ describe('Phase 1: Authentication & Bookshelf Foundation', () => {
     });
     expect(restoredBook.visualOverrides.customSpineUrl).not.toBe(imageUrl);
     expect(fs.readFileSync(path.join(uploadsDir, path.basename(restoredBook.visualOverrides.customSpineUrl ?? '')))).toEqual(png);
+  });
+
+  it('enforces admin-only user management for listing, creating, updating, and deleting accounts', async () => {
+    const regular = await createAndLoginUser(prisma, app, 'regular_reader', 'Password1234', false, false);
+    const admin = await createAndLoginUser(prisma, app, 'chief_librarian', 'AdminPass1234!', false, true);
+
+    expect(regular.loginRes.json().user.isAdmin).toBe(false);
+    expect(admin.loginRes.json().user.isAdmin).toBe(true);
+
+    // Non-admin is blocked with 403
+    const forbiddenList = await app.inject({
+      method: 'GET',
+      url: '/api/admin/users',
+      headers: { cookie: regular.cookie },
+    });
+    expect(forbiddenList.statusCode).toBe(403);
+
+    // Admin can create a new user with sample classics
+    const createdRes = await app.inject({
+      method: 'POST',
+      url: '/api/admin/users',
+      headers: { cookie: admin.cookie },
+      payload: {
+        username: 'invited_reader',
+        password: 'InvitedPass123',
+        isAdmin: false,
+        seedSamples: true,
+      },
+    });
+    expect(createdRes.statusCode).toBe(201);
+    const createdUser = createdRes.json().user;
+    expect(createdUser.username).toBe('invited_reader');
+    expect(createdUser.isAdmin).toBe(false);
+    expect(createdUser.shelfCount).toBe(1);
+    expect(createdUser.bookCount).toBeGreaterThanOrEqual(15);
+
+    // Newly created user can sign in
+    const invitedLogin = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { username: 'invited_reader', password: 'InvitedPass123' },
+    });
+    expect(invitedLogin.statusCode).toBe(200);
+
+    // Admin can reset password and promote to admin
+    const patchRes = await app.inject({
+      method: 'PATCH',
+      url: `/api/admin/users/${createdUser.id}`,
+      headers: { cookie: admin.cookie },
+      payload: { password: 'NewResetPass123', isAdmin: true },
+    });
+    expect(patchRes.statusCode).toBe(200);
+    expect(patchRes.json().user.isAdmin).toBe(true);
+
+    // Old password no longer works; new password works
+    const oldPassLogin = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { username: 'invited_reader', password: 'InvitedPass123' },
+    });
+    expect(oldPassLogin.statusCode).toBe(401);
+
+    const newPassLogin = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { username: 'invited_reader', password: 'NewResetPass123' },
+    });
+    expect(newPassLogin.statusCode).toBe(200);
+    expect(newPassLogin.json().user.isAdmin).toBe(true);
+
+    // Admin cannot demote or delete themselves
+    const selfDemote = await app.inject({
+      method: 'PATCH',
+      url: `/api/admin/users/${admin.user.id}`,
+      headers: { cookie: admin.cookie },
+      payload: { isAdmin: false },
+    });
+    expect(selfDemote.statusCode).toBe(400);
+
+    const selfDelete = await app.inject({
+      method: 'DELETE',
+      url: `/api/admin/users/${admin.user.id}`,
+      headers: { cookie: admin.cookie },
+    });
+    expect(selfDelete.statusCode).toBe(400);
+
+    // Admin can delete another user
+    const deleteRes = await app.inject({
+      method: 'DELETE',
+      url: `/api/admin/users/${createdUser.id}`,
+      headers: { cookie: admin.cookie },
+    });
+    expect(deleteRes.statusCode).toBe(200);
+
+    const listRes = await app.inject({
+      method: 'GET',
+      url: '/api/admin/users',
+      headers: { cookie: admin.cookie },
+    });
+    expect(listRes.statusCode).toBe(200);
+    expect(listRes.json().users.some((u: { id: string }) => u.id === createdUser.id)).toBe(false);
   });
 });

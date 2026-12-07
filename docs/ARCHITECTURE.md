@@ -39,7 +39,7 @@ We evaluated full WebGL/Three.js rendering against layered CSS 3D transforms wit
 ## 4. Database Schema & API Summary
 
 ### SQLite / Prisma Models
-- `User`: `id`, `username` (unique, normalized lowercase), `passwordHash` (`scrypt:<salt>:<hash>`), `createdAt`
+- `User`: `id`, `username` (unique, normalized lowercase), `passwordHash` (`scrypt:<salt>:<hash>`), `isAdmin`, `createdAt`
 - `Session`: `id`, `tokenHash` (SHA-256 of cookie token), `userId`, `expiresAt`, `createdAt`
 - `Bookshelf`: `id`, `userId`, `name`, `visualTheme`, `configuration` (JSON)
 - `ShelfCompartment`: `id`, `bookshelfId`, `row`, `column`, `ordering`, `widthRatio`, `heightPx`, `settings` (JSON)
@@ -49,7 +49,8 @@ We evaluated full WebGL/Three.js rendering against layered CSS 3D transforms wit
 Placement (`ShelfBook`) is completely separated from bibliographic metadata (`Book`), so layout restructures safely re-home books onto surviving compartments without data loss.
 
 ### Key REST Endpoints
-- `POST /api/auth/register`, `POST /api/auth/login` (rate-limited), `POST /api/auth/logout`, `GET /api/auth/me`
+- `POST /api/auth/login` (rate-limited), `POST /api/auth/logout`, `GET /api/auth/me`
+- `GET /api/admin/users`, `POST /api/admin/users`, `PATCH /api/admin/users/:userId`, `DELETE /api/admin/users/:userId` (admin-only)
 - `GET /api/bookshelf`, `PATCH /api/bookshelf`, `PUT /api/bookshelf/layout`, `POST /api/bookshelf/layout/reset`, `POST /api/bookshelf/seed-samples`
 - `GET /api/books/search?q=&type=all|title|author|isbn&page=&limit=`
 - `POST /api/bookshelf/books`, `PATCH /api/bookshelf/books/:shelfBookId`, `POST /api/bookshelf/books/reorder`, `DELETE /api/bookshelf/books/:shelfBookId`

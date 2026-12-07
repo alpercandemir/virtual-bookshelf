@@ -6,13 +6,34 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaClient } from '@prisma/client';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../app.js';
+import { hashPassword } from '../lib/password.js';
 import { BookSearchService, type FetchLike } from '../services/bookSearchService.js';
+import { createDefaultBookshelfForUser } from '../services/bookshelfService.js';
 
 function extractCookie(setCookieHeader: string | string[] | undefined): string {
   if (!setCookieHeader) return '';
   const list = Array.isArray(setCookieHeader) ? setCookieHeader : [setCookieHeader];
   const sessionCookie = list.find((c) => c.startsWith('bookshelf_session='));
   return sessionCookie ? sessionCookie.split(';')[0] : '';
+}
+
+async function createAndLoginUser(
+  prisma: PrismaClient,
+  app: FastifyInstance,
+  username: string,
+  password: string
+): Promise<string> {
+  const passwordHash = await hashPassword(password);
+  const user = await prisma.user.create({
+    data: { username: username.trim().toLowerCase(), passwordHash },
+  });
+  await createDefaultBookshelfForUser(prisma, user.id, { seedSamples: false });
+  const res = await app.inject({
+    method: 'POST',
+    url: '/api/auth/login',
+    payload: { username, password },
+  });
+  return extractCookie(res.headers['set-cookie']);
 }
 
 describe('Phase 3 & 4: Book Search, Normalization, CRUD, Reorder & Security', () => {
@@ -114,12 +135,7 @@ describe('Phase 3 & 4: Book Search, Normalization, CRUD, Reorder & Security', ()
   });
 
   it('normalizes Google Books, falls back cleanly to Open Library on 429, and rejects invalid ISBNs', async () => {
-    const reg = await app.inject({
-      method: 'POST',
-      url: '/api/auth/register',
-      payload: { username: 'searcher', password: 'Password1234', seedSamples: false },
-    });
-    const cookie = extractCookie(reg.headers['set-cookie']);
+    const cookie = await createAndLoginUser(prisma, app, 'searcher', 'Password1234');
 
     // 1. Google Books normalizes dimensions as verified, upgrades cover to https, and deduplicates
     forceGoogle429 = false;
@@ -163,19 +179,8 @@ describe('Phase 3 & 4: Book Search, Normalization, CRUD, Reorder & Security', ()
   });
 
   it('adds, customizes, reorders across compartments, deletes books, and enforces user ownership', async () => {
-    const regA = await app.inject({
-      method: 'POST',
-      url: '/api/auth/register',
-      payload: { username: 'collector_a', password: 'Password1234', seedSamples: false },
-    });
-    const cookieA = extractCookie(regA.headers['set-cookie']);
-
-    const regB = await app.inject({
-      method: 'POST',
-      url: '/api/auth/register',
-      payload: { username: 'collector_b', password: 'Password1234', seedSamples: false },
-    });
-    const cookieB = extractCookie(regB.headers['set-cookie']);
+    const cookieA = await createAndLoginUser(prisma, app, 'collector_a', 'Password1234');
+    const cookieB = await createAndLoginUser(prisma, app, 'collector_b', 'Password1234');
 
     const shelfRes = await app.inject({
       method: 'GET',

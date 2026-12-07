@@ -11,6 +11,7 @@ import { getPrismaClient } from './lib/prisma.js';
 import { MAX_BOOK_IMAGE_BYTES } from './lib/bookImages.js';
 import { AppError } from './lib/httpErrors.js';
 import { attachSessionUser } from './plugins/auth.js';
+import { registerAdminRoutes } from './routes/admin.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerLibraryBackupRoutes } from './routes/libraryBackup.js';
 import { registerBookshelfRoutes } from './routes/bookshelf.js';
@@ -117,6 +118,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   app.get('/api/health', async () => ({ status: 'ok', timestamp: new Date().toISOString() }));
 
   await registerAuthRoutes(app, prisma);
+  await registerAdminRoutes(app, prisma);
   await registerBookshelfRoutes(app, prisma);
   await registerLibraryBackupRoutes(app, prisma);
   await registerBookRoutes(app, prisma, searchService);

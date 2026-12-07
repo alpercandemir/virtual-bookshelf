@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
-import { BookOpen, KeyRound, Library, Sparkles, User } from 'lucide-react';
+import { BookOpen, KeyRound, Library, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError } from '../../api/client';
 
 export function AuthScreen() {
-  const { login, register } = useAuth();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const { login } = useAuth();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [seedSamples, setSeedSamples] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -17,11 +15,7 @@ export function AuthScreen() {
     setError(null);
     setSubmitting(true);
     try {
-      if (mode === 'login') {
-        await login(username, password);
-      } else {
-        await register(username, password, seedSamples);
-      }
+      await login(username, password);
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);
@@ -64,35 +58,8 @@ export function AuthScreen() {
 
         {/* Auth Card */}
         <div className="rounded-xl border border-[#c9a15c]/25 bg-[#1d1510]/90 backdrop-blur-md shadow-[0_28px_60px_rgba(0,0,0,0.75)] overflow-hidden">
-          <div className="grid grid-cols-2 border-b border-[#c9a15c]/15 bg-[#160f0b]/60">
-            <button
-              type="button"
-              onClick={() => {
-                setMode('login');
-                setError(null);
-              }}
-              className={`py-3.5 text-sm font-medium transition-colors cursor-pointer ${
-                mode === 'login'
-                  ? 'text-[#f4dca8] bg-[#2a1d15]/80 border-b-2 border-[#d4ac62]'
-                  : 'text-[#9d8a72] hover:text-[#dfd0b8]'
-              }`}
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('register');
-                setError(null);
-              }}
-              className={`py-3.5 text-sm font-medium transition-colors cursor-pointer ${
-                mode === 'register'
-                  ? 'text-[#f4dca8] bg-[#2a1d15]/80 border-b-2 border-[#d4ac62]'
-                  : 'text-[#9d8a72] hover:text-[#dfd0b8]'
-              }`}
-            >
-              Create Account
-            </button>
+          <div className="border-b border-[#c9a15c]/15 bg-[#160f0b]/60 px-6 py-3.5 text-center">
+            <h2 className="text-sm font-medium tracking-wide text-[#f4dca8]">Sign In</h2>
           </div>
 
           <form onSubmit={handleSubmit} className="p-6 sm:p-7 space-y-5">
@@ -143,34 +110,16 @@ export function AuthScreen() {
                   id="auth-password"
                   name="password"
                   type="password"
-                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  autoComplete="current-password"
                   required
-                  minLength={mode === 'register' ? 8 : 1}
+                  minLength={1}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={mode === 'register' ? 'At least 8 characters' : 'Enter password'}
+                  placeholder="Enter password"
                   className="w-full rounded-lg bg-[#120d09] border border-[#c9a15c]/25 pl-10 pr-3.5 py-2.5 text-base sm:text-sm text-[#f7eedf] placeholder:text-[#6d5c48] focus:outline-none focus:border-[#d8b168] focus:ring-1 focus:ring-[#d8b168]/60"
                 />
               </div>
             </div>
-
-            {mode === 'register' && (
-              <label className="flex items-start gap-3 rounded-lg border border-[#c9a15c]/15 bg-[#150f0b]/70 p-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={seedSamples}
-                  onChange={(e) => setSeedSamples(e.target.checked)}
-                  className="mt-0.5 rounded border-[#c9a15c]/40 bg-[#120d09] accent-[#c89d54]"
-                />
-                <span className="text-xs leading-relaxed text-[#cab89f]">
-                  <span className="font-medium text-[#f0dec0] flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5 text-[#dfb970]" />
-                    Stock with classic sample editions
-                  </span>
-                  Start with a curated shelf of classic books so you can explore arranging and customizing immediately (you can remove them anytime).
-                </span>
-              </label>
-            )}
 
             <button
               type="submit"
@@ -178,13 +127,7 @@ export function AuthScreen() {
               className="w-full flex items-center justify-center gap-2 rounded-lg bg-gradient-to-b from-[#cfa458] to-[#a77a32] hover:from-[#dbb268] hover:to-[#b5873c] active:translate-y-px disabled:opacity-60 text-[#1b1208] font-semibold text-sm py-2.5 px-4 shadow-[0_6px_18px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,244,214,0.5)] transition cursor-pointer"
             >
               <BookOpen className="w-4 h-4" />
-              {submitting
-                ? mode === 'login'
-                  ? 'Opening your study...'
-                  : 'Crafting your bookcase...'
-                : mode === 'login'
-                  ? 'Enter My Library'
-                  : 'Create My Bookshelf'}
+              {submitting ? 'Opening your study...' : 'Enter My Library'}
             </button>
           </form>
         </div>

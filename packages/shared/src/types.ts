@@ -123,7 +123,17 @@ export interface CompartmentSettings {
 export interface UserDto {
   id: string;
   username: string;
+  isAdmin: boolean;
   createdAt: string;
+}
+
+export interface AdminUserSummaryDto {
+  id: string;
+  username: string;
+  isAdmin: boolean;
+  createdAt: string;
+  shelfCount: number;
+  bookCount: number;
 }
 
 export interface BookDto {

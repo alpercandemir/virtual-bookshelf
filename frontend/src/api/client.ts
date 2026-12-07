@@ -1,4 +1,5 @@
 import type {
+  AdminUserSummaryDto,
   BookOrientation,
   BookshelfConfiguration,
   BookshelfDto,
@@ -63,12 +64,6 @@ export const api = {
   // Auth
   me: () => requestJson<{ user: UserDto | null }>('/api/auth/me'),
 
-  register: (payload: { username: string; password: string; seedSamples?: boolean }) =>
-    requestJson<{ user: UserDto }>('/api/auth/register', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
-
   login: (payload: { username: string; password: string }) =>
     requestJson<{ user: UserDto }>('/api/auth/login', {
       method: 'POST',
@@ -78,6 +73,37 @@ export const api = {
   logout: () =>
     requestJson<{ ok: boolean }>('/api/auth/logout', {
       method: 'POST',
+    }),
+
+  // Admin
+  adminListUsers: () => requestJson<{ users: AdminUserSummaryDto[] }>('/api/admin/users'),
+
+  adminCreateUser: (payload: {
+    username: string;
+    password: string;
+    isAdmin?: boolean;
+    seedSamples?: boolean;
+  }) =>
+    requestJson<{ user: AdminUserSummaryDto }>('/api/admin/users', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  adminUpdateUser: (
+    userId: string,
+    payload: { password?: string; isAdmin?: boolean }
+  ) =>
+    requestJson<{ user: AdminUserSummaryDto }>(
+      `/api/admin/users/${encodeURIComponent(userId)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      }
+    ),
+
+  adminDeleteUser: (userId: string) =>
+    requestJson<{ ok: boolean }>(`/api/admin/users/${encodeURIComponent(userId)}`, {
+      method: 'DELETE',
     }),
 
   getLibraryBackup: () => requestJson<unknown>('/api/library/backup'),

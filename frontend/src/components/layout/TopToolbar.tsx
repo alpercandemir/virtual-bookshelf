@@ -8,6 +8,7 @@ import {
   Plus,
   Search,
   Share2,
+  Shield,
   SlidersHorizontal,
   Sparkles,
   Tag,
@@ -33,6 +34,7 @@ interface TopToolbarProps {
   onToast: (message: string, tone?: 'info' | 'success' | 'error') => void;
   onShareShelf: () => void;
   onSeedSamples: () => void;
+  onOpenAdminPanel?: () => void;
   onLogout: () => void;
 }
 
@@ -52,6 +54,7 @@ export function TopToolbar({
   onToast,
   onShareShelf,
   onSeedSamples,
+  onOpenAdminPanel,
   onLogout,
 }: TopToolbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -233,9 +236,16 @@ export function TopToolbar({
                     <p className="text-[11px] uppercase tracking-wider ui-text-muted">
                       Signed in as
                     </p>
-                    <p className="text-sm font-medium ui-text-primary truncate">
-                      {user.username}
-                    </p>
+                    <div className="flex items-center gap-1.5">
+                      <p className="text-sm font-medium ui-text-primary truncate">
+                        {user.username}
+                      </p>
+                      {user.isAdmin && (
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-[#cfa458]/20 border border-[#cfa458]/35 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#dfb86d] shrink-0">
+                          Admin
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="sm:hidden border-b ui-surface-header">
@@ -292,6 +302,22 @@ export function TopToolbar({
                     >
                       <Sparkles className="w-3.5 h-3.5 text-[#c89d54]" />
                       Stock Sample Classics
+                    </button>
+                  )}
+
+                  {user.isAdmin && onOpenAdminPanel && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      data-testid="open-admin-panel-btn"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onOpenAdminPanel();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-xs ui-text-secondary hover:bg-[#cfa458]/15 cursor-pointer"
+                    >
+                      <Shield className="w-3.5 h-3.5 text-[#c89d54]" />
+                      Admin Panel
                     </button>
                   )}
 

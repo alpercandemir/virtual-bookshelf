@@ -1,11 +1,10 @@
 import type { FastifyInstance } from 'fastify';
 import type { PrismaClient } from '@prisma/client';
-import { loginSchema, registerSchema } from '@bookshelf/shared';
+import { loginSchema } from '@bookshelf/shared';
 import { getConfig } from '../config/env.js';
 import { AppError } from '../lib/httpErrors.js';
 import {
   generateSessionToken,
-  hashPassword,
   hashSessionToken,
   verifyPassword,
 } from '../lib/password.js';
@@ -13,79 +12,11 @@ import {
   clearSessionCookie,
   setSessionCookie,
 } from '../plugins/auth.js';
-import { createDefaultBookshelfForUser } from '../services/bookshelfService.js';
 
 export async function registerAuthRoutes(
   app: FastifyInstance,
   prisma: PrismaClient
 ): Promise<void> {
-  app.post(
-    '/api/auth/register',
-    {
-      config: {
-        rateLimit: {
-          max: 15,
-          timeWindow: '15 minutes',
-        },
-      },
-    },
-    async (request, reply) => {
-      const parsed = registerSchema.safeParse(request.body);
-      if (!parsed.success) {
-        throw new AppError(
-          400,
-          'VALIDATION_ERROR',
-          parsed.error.issues[0]?.message ?? 'Invalid registration data.',
-          parsed.error.flatten()
-        );
-      }
-
-      const usernameNormalized = parsed.data.username.trim().toLowerCase();
-      const existing = await prisma.user.findUnique({
-        where: { username: usernameNormalized },
-      });
-
-      if (existing) {
-        throw new AppError(409, 'USERNAME_TAKEN', 'That username is already taken.');
-      }
-
-      const passwordHash = await hashPassword(parsed.data.password);
-      const user = await prisma.user.create({
-        data: {
-          username: usernameNormalized,
-          passwordHash,
-        },
-      });
-
-      await createDefaultBookshelfForUser(prisma, user.id, {
-        seedSamples: parsed.data.seedSamples,
-      });
-
-      const rawToken = generateSessionToken();
-      const tokenHash = hashSessionToken(rawToken);
-      const config = getConfig();
-      const expiresAt = new Date(Date.now() + config.sessionTtlDays * 24 * 60 * 60 * 1000);
-
-      await prisma.session.create({
-        data: {
-          tokenHash,
-          userId: user.id,
-          expiresAt,
-        },
-      });
-
-      setSessionCookie(reply, rawToken);
-
-      return reply.status(201).send({
-        user: {
-          id: user.id,
-          username: user.username,
-          createdAt: user.createdAt.toISOString(),
-        },
-      });
-    }
-  );
-
   app.post(
     '/api/auth/login',
     {
@@ -144,6 +75,7 @@ export async function registerAuthRoutes(
         user: {
           id: user.id,
           username: user.username,
+          isAdmin: user.isAdmin,
           createdAt: user.createdAt.toISOString(),
         },
       });
@@ -168,6 +100,7 @@ export async function registerAuthRoutes(
       user: {
         id: request.authUser.id,
         username: request.authUser.username,
+        isAdmin: request.authUser.isAdmin,
         createdAt: request.authUser.createdAt.toISOString(),
       },
     };

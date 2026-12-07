@@ -6,7 +6,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaClient } from '@prisma/client';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../app.js';
+import { hashPassword } from '../lib/password.js';
 import { BookSearchService, type FetchLike } from '../services/bookSearchService.js';
+import { createDefaultBookshelfForUser } from '../services/bookshelfService.js';
 import { ShelfScanService } from '../services/shelfScanService.js';
 
 function extractCookie(setCookieHeader: string | string[] | undefined): string {
@@ -279,12 +281,18 @@ describe('Shelf Photo Scanning (Gemini Vision + Catalog Matching)', () => {
       shelfScanService,
     });
 
-    const reg = await app.inject({
-      method: 'POST',
-      url: '/api/auth/register',
-      payload: { username: 'scanneruser', password: 'Password1234', seedSamples: false },
+    const passwordHash = await hashPassword('Password1234');
+    const user = await prisma.user.create({
+      data: { username: 'scanneruser', passwordHash },
     });
-    cookie = extractCookie(reg.headers['set-cookie']);
+    await createDefaultBookshelfForUser(prisma, user.id, { seedSamples: false });
+
+    const loginRes = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { username: 'scanneruser', password: 'Password1234' },
+    });
+    cookie = extractCookie(loginRes.headers['set-cookie']);
   });
 
   afterAll(async () => {

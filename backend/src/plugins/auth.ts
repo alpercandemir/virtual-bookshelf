@@ -7,6 +7,7 @@ import { AppError } from '../lib/httpErrors.js';
 export interface AuthUser {
   id: string;
   username: string;
+  isAdmin: boolean;
   createdAt: Date;
 }
 
@@ -59,7 +60,7 @@ export async function attachSessionUser(
     where: { tokenHash },
     include: {
       user: {
-        select: { id: true, username: true, createdAt: true },
+        select: { id: true, username: true, isAdmin: true, createdAt: true },
       },
     },
   });
@@ -96,4 +97,12 @@ export function requireAuth(request: FastifyRequest): AuthUser {
     throw new AppError(401, 'UNAUTHORIZED', 'Please sign in to access your bookshelf.');
   }
   return request.authUser;
+}
+
+export function requireAdmin(request: FastifyRequest): AuthUser {
+  const user = requireAuth(request);
+  if (!user.isAdmin) {
+    throw new AppError(403, 'FORBIDDEN', 'Admin access is required.');
+  }
+  return user;
 }

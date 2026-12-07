@@ -60,7 +60,12 @@ export const hexColorSchema = z
   .string()
   .regex(/^#[0-9a-fA-F]{6}$/, 'Color must be a 6-digit hex value like #5A1F24');
 
-export const registerSchema = z.object({
+export const loginSchema = z.object({
+  username: z.string().trim().min(1, 'Username is required').max(64),
+  password: z.string().min(1, 'Password is required').max(128),
+});
+
+export const adminCreateUserSchema = z.object({
   username: z
     .string()
     .trim()
@@ -71,13 +76,22 @@ export const registerSchema = z.object({
     .string()
     .min(8, 'Password must be at least 8 characters')
     .max(128, 'Password must be at most 128 characters'),
+  isAdmin: z.boolean().optional().default(false),
   seedSamples: z.boolean().optional().default(true),
 });
 
-export const loginSchema = z.object({
-  username: z.string().trim().min(1, 'Username is required').max(64),
-  password: z.string().min(1, 'Password is required').max(128),
-});
+export const adminUpdateUserSchema = z
+  .object({
+    password: z
+      .string()
+      .min(8, 'Password must be at least 8 characters')
+      .max(128, 'Password must be at most 128 characters')
+      .optional(),
+    isAdmin: z.boolean().optional(),
+  })
+  .refine((data) => data.password !== undefined || data.isAdmin !== undefined, {
+    message: 'Provide a new password or admin role update.',
+  });
 
 export const updateBookshelfSchema = z.object({
   name: z.string().trim().min(1).max(80).optional(),
