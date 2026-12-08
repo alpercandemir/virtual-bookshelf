@@ -120,7 +120,15 @@ export function BookRevealModal({
 
   const coverUploadRef = useRef<HTMLInputElement>(null);
   const spineUploadRef = useRef<HTMLInputElement>(null);
-  const dragStartRef = useRef<{ x: number; y: number; rotY: number; rotX: number } | null>(null);
+  const dragStartRef = useRef<{
+    x: number;
+    y: number;
+    rotY: number;
+    rotX: number;
+    pointerId: number;
+    isTouch: boolean;
+    locked: boolean;
+  } | null>(null);
 
   const currentIdx = useMemo(() => {
     if (!shelfBook || !shelfBooks?.length) return -1;
@@ -211,17 +219,40 @@ export function BookRevealModal({
   };
 
   const handle3DPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    setDragging3D(true);
-    dragStartRef.current = { x: e.clientX, y: e.clientY, rotY, rotX };
+    const isTouch = e.pointerType === 'touch';
+    dragStartRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      rotY,
+      rotX,
+      pointerId: e.pointerId,
+      isTouch,
+      locked: !isTouch,
+    };
+    if (!isTouch) {
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setDragging3D(true);
+    }
   };
 
   const handle3DPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragStartRef.current) return;
-    const dx = e.clientX - dragStartRef.current.x;
-    const dy = e.clientY - dragStartRef.current.y;
-    const nextY = dragStartRef.current.rotY + dx * 0.75;
-    const nextX = clamp(dragStartRef.current.rotX - dy * 0.35, -28, 28);
+    const start = dragStartRef.current;
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (!start.locked) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+        // Let vertical touch gestures scroll the modal smoothly
+        dragStartRef.current = null;
+        return;
+      }
+      if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) return;
+      start.locked = true;
+      e.currentTarget.setPointerCapture(start.pointerId);
+      setDragging3D(true);
+    }
+    const nextY = start.rotY + dx * 0.75;
+    const nextX = clamp(start.rotX - dy * 0.35, -28, 28);
     setRotY(nextY);
     setRotX(nextX);
   };
@@ -380,7 +411,7 @@ export function BookRevealModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-6 bg-black/70 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-black/70 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={`Book details for ${book.title}`}
@@ -390,10 +421,51 @@ export function BookRevealModal({
     >
       <div
         data-testid="book-reveal-modal"
-        className="relative w-full max-w-4xl max-h-[94dvh] rounded-2xl border ui-surface-panel shadow-[0_36px_90px_rgba(0,0,0,0.65)] overflow-y-auto md:overflow-hidden library-scroll flex flex-col md:flex-row"
+        className="relative w-full max-w-4xl max-h-[95dvh] sm:max-h-[94dvh] rounded-t-2xl rounded-b-none sm:rounded-2xl border-t sm:border ui-surface-panel shadow-[0_36px_90px_rgba(0,0,0,0.65)] overflow-y-auto md:overflow-hidden library-scroll flex flex-col md:flex-row"
       >
-        {/* Top-Right Prev / Next Shelf Navigation & Close */}
-        <div className="absolute top-3 right-3 sm:top-3.5 sm:right-3.5 z-30 flex items-center gap-1.5">
+        {/* Sticky Mobile Top Bar: Always-reachable Prev / Next & Close */}
+        <div className="sticky top-0 z-30 flex md:hidden items-center justify-between gap-2 px-4 py-2.5 border-b ui-surface-header shrink-0">
+          <p className="font-display text-lg font-semibold ui-text-primary truncate min-w-0">
+            {book.title}
+          </p>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {onNavigateBook && (prevBook || nextBook) && (
+              <div className="inline-flex items-center rounded-full border ui-surface-input shadow-sm overflow-hidden">
+                <button
+                  type="button"
+                  disabled={!prevBook}
+                  onClick={() => prevBook && onNavigateBook(prevBook.id)}
+                  title={prevBook ? `Previous: ${prevBook.book.title}` : 'First book on shelf'}
+                  aria-label="Previous book on shelf"
+                  className="p-2.5 ui-text-secondary hover:ui-text-primary disabled:opacity-30 transition cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  disabled={!nextBook}
+                  onClick={() => nextBook && onNavigateBook(nextBook.id)}
+                  title={nextBook ? `Next: ${nextBook.book.title}` : 'Last book on shelf'}
+                  aria-label="Next book on shelf"
+                  className="p-2.5 border-l ui-surface-header ui-text-secondary hover:ui-text-primary disabled:opacity-30 transition cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close book inspector"
+              className="p-2.5 rounded-full ui-surface-input border ui-text-secondary hover:ui-text-primary hover:border-[#cfa458]/60 transition cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Desktop Top-Right Prev / Next Shelf Navigation & Close */}
+        <div className="hidden md:flex absolute top-3.5 right-3.5 z-30 items-center gap-1.5">
           {onNavigateBook && (prevBook || nextBook) && (
             <div className="inline-flex items-center rounded-full border ui-surface-input shadow-sm overflow-hidden">
               <button
@@ -422,7 +494,7 @@ export function BookRevealModal({
             type="button"
             onClick={onClose}
             aria-label="Close book inspector"
-            className="p-2.5 sm:p-2 rounded-full ui-surface-input border ui-text-secondary hover:ui-text-primary hover:border-[#cfa458]/60 transition cursor-pointer"
+            className="p-2 rounded-full ui-surface-input border ui-text-secondary hover:ui-text-primary hover:border-[#cfa458]/60 transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -445,7 +517,7 @@ export function BookRevealModal({
             onPointerUp={handle3DPointerUp}
             onPointerCancel={handle3DPointerUp}
             title="Drag to spin 360°"
-            className={`book-3d-scene relative z-10 scale-[0.72] md:scale-100 -my-10 md:my-0 select-none touch-none ${
+            className={`book-3d-scene relative z-10 scale-[0.72] md:scale-100 -my-10 md:my-0 select-none touch-pan-y md:touch-none ${
               dragging3D ? 'cursor-grabbing' : 'cursor-grab'
             }`}
           >
@@ -659,7 +731,7 @@ export function BookRevealModal({
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer whitespace-nowrap shrink-0 border ${
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-3 sm:py-1.5 rounded-full text-xs font-medium transition cursor-pointer whitespace-nowrap shrink-0 border ${
                       active
                         ? 'bg-[#cfa458]/18 ui-text-primary border-[#cfa458]/60 font-semibold'
                         : 'border-transparent ui-text-muted hover:ui-text-primary hover:bg-[#cfa458]/10'
@@ -785,7 +857,7 @@ export function BookRevealModal({
                             onClick={() =>
                               applyOverrides({ readingStatus: st.id })
                             }
-                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] border transition cursor-pointer ${
+                            className={`inline-flex items-center gap-1 rounded-full px-3 py-2 sm:px-2.5 sm:py-1 text-xs sm:text-[11px] border transition cursor-pointer ${
                               active
                                 ? st.id === 'reading'
                                   ? 'bg-rose-500/18 border-rose-500/60 text-rose-400 font-semibold'
@@ -828,10 +900,10 @@ export function BookRevealModal({
                                 rating: currentRating === star ? null : star,
                               })
                             }
-                            className="p-0.5 transition hover:scale-110 cursor-pointer"
+                            className="p-1.5 sm:p-0.5 transition hover:scale-110 cursor-pointer"
                           >
                             <Star
-                              className={`w-4 h-4 ${
+                              className={`w-5 h-5 sm:w-4 sm:h-4 ${
                                 filled
                                   ? 'text-[#d8a94e] fill-[#d8a94e]'
                                   : 'ui-text-muted opacity-50 hover:opacity-100 hover:text-[#cfa55a]'
@@ -1005,7 +1077,7 @@ export function BookRevealModal({
                           type="button"
                           disabled={busy}
                           onClick={() => applyOverrides({ motif: opt.value })}
-                          className={`px-2.5 py-1 rounded text-xs border transition cursor-pointer ${
+                          className={`px-3 py-2 sm:px-2.5 sm:py-1 rounded text-xs border transition cursor-pointer ${
                             appearance.motif === opt.value
                               ? 'bg-[#cfa458]/20 border-[#cfa458] ui-text-primary font-semibold'
                               : 'ui-surface-card ui-text-secondary'
@@ -1027,7 +1099,7 @@ export function BookRevealModal({
                           type="button"
                           disabled={busy}
                           onClick={() => applyOverrides({ fontStyle: opt.value })}
-                          className={`px-2.5 py-1 rounded text-xs border transition cursor-pointer ${
+                          className={`px-3 py-2 sm:px-2.5 sm:py-1 rounded text-xs border transition cursor-pointer ${
                             appearance.fontStyle === opt.value
                               ? 'bg-[#cfa458]/20 border-[#cfa458] ui-text-primary font-semibold'
                               : 'ui-surface-card ui-text-secondary'
@@ -1253,14 +1325,14 @@ export function BookRevealModal({
             )}
           </div>
 
-          {/* Footer: Remove Book */}
-          <div className="px-4 sm:px-6 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t ui-surface-header flex flex-wrap items-center justify-between gap-3">
+          {/* Footer: Remove Book (sticky on mobile for quick dismissal) */}
+          <div className="sticky bottom-0 z-20 md:static px-4 sm:px-6 py-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t ui-surface-header flex flex-wrap items-center justify-between gap-3">
             {!confirmRemove ? (
               <button
                 type="button"
                 data-testid="remove-book-btn"
                 onClick={() => setConfirmRemove(true)}
-                className="inline-flex items-center gap-1.5 text-xs text-red-400 hover:text-red-300 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 py-2 sm:py-1 text-xs text-red-400 hover:text-red-300 transition cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Remove from Collection
@@ -1273,14 +1345,14 @@ export function BookRevealModal({
                   disabled={busy}
                   data-testid="confirm-remove-book-btn"
                   onClick={handleRemove}
-                  className="rounded-md bg-red-700 hover:bg-red-600 px-3 py-1 text-xs font-medium text-white cursor-pointer"
+                  className="rounded-md bg-red-700 hover:bg-red-600 px-3 py-2 sm:py-1 text-xs font-medium text-white cursor-pointer"
                 >
                   Confirm Remove
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmRemove(false)}
-                  className="text-xs ui-text-secondary hover:ui-text-primary px-2 py-1 cursor-pointer"
+                  className="text-xs ui-text-secondary hover:ui-text-primary px-2.5 py-2 sm:px-2 sm:py-1 cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1290,7 +1362,7 @@ export function BookRevealModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full border ui-surface-input hover:border-[#cfa458]/60 px-4 py-1.5 text-xs font-medium ui-text-primary cursor-pointer"
+              className="rounded-full border ui-surface-input hover:border-[#cfa458]/60 px-4 py-2 sm:py-1.5 text-xs font-medium ui-text-primary cursor-pointer"
             >
               Return to Shelf
             </button>

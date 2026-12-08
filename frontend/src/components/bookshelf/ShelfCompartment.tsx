@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable';
 import { AlertTriangle, Plus } from 'lucide-react';
@@ -93,6 +93,35 @@ export const ShelfCompartment = React.memo(function ShelfCompartment({
 
   const { fillPct } = getCompartmentCapacityStatus(compartment);
   const activeDrop = isDropTarget || isOver;
+  const booksRowRef = useRef<HTMLDivElement>(null);
+  const [scrollEdges, setScrollEdges] = useState({ left: false, right: false });
+
+  const updateScrollEdges = useCallback(() => {
+    const el = booksRowRef.current;
+    if (!el) return;
+    const left = el.scrollLeft > 4;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setScrollEdges((prev) =>
+      prev.left === left && prev.right === right ? prev : { left, right }
+    );
+  }, []);
+
+  useEffect(() => {
+    updateScrollEdges();
+    const el = booksRowRef.current;
+    if (!el) return;
+    const onResize = () => updateScrollEdges();
+    window.addEventListener('resize', onResize);
+    let observer: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateScrollEdges);
+      observer.observe(el);
+    }
+    return () => {
+      window.removeEventListener('resize', onResize);
+      observer?.disconnect();
+    };
+  }, [updateScrollEdges, compartment.books.length, currentOnPhone]);
 
   const renderItems = useMemo(
     () => groupShelfRenderItems(compartment.books, compartment.heightPx),
@@ -113,6 +142,8 @@ export const ShelfCompartment = React.memo(function ShelfCompartment({
       ref={setNodeRef}
       data-testid={`compartment-${compartment.id}`}
       data-phone-current={currentOnPhone || undefined}
+      data-scroll-left={scrollEdges.left ? 'true' : undefined}
+      data-scroll-right={scrollEdges.right ? 'true' : undefined}
       data-drop-active={activeDrop && !isDropInvalid ? 'true' : undefined}
       data-drop-invalid={isDropInvalid ? 'true' : undefined}
       className="shelf-compartment group/comp"
@@ -158,7 +189,11 @@ export const ShelfCompartment = React.memo(function ShelfCompartment({
         items={compartment.books.map((b) => b.id)}
         strategy={horizontalListSortingStrategy}
       >
-        <div className="shelf-books-row">
+        <div
+          ref={booksRowRef}
+          onScroll={updateScrollEdges}
+          className="shelf-books-row"
+        >
           {renderItems.map((item) =>
             item.kind === 'single' ? (
               <SortableBook

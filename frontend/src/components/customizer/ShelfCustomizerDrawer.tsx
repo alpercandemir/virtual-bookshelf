@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowDownWideNarrow,
+  ChevronDown,
+  ChevronUp,
   Columns,
   Frame,
   Home,
@@ -136,6 +138,7 @@ export function ShelfCustomizerDrawer({
   const [sorting, setSorting] = useState<ShelfSortMode | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [sectionFilter, setSectionFilter] = useState<'all' | 'atmosphere' | 'architecture'>('all');
+  const [mobileExpanded, setMobileExpanded] = useState(false);
 
   // Only reset staged form fields when opening the drawer or switching to a different shelf.
   // Clicking live appearance controls (theme/wood/sconce) will NOT wipe unsaved name/layout edits!
@@ -153,6 +156,7 @@ export function ShelfCustomizerDrawer({
       setTag(bookshelf.tag ?? '');
       setLevels(bookshelfToLevels(bookshelf));
       setConfirmDelete(false);
+      setMobileExpanded(false);
     }
     lastSyncRef.current = { open, shelfId: open ? bookshelf.id : null };
   }, [open, bookshelf]);
@@ -294,7 +298,7 @@ export function ShelfCustomizerDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end pointer-events-none"
+      className="fixed inset-0 z-50 flex items-end sm:items-stretch justify-end pointer-events-none"
       role="dialog"
       aria-modal="true"
       aria-label="Customize Bookshelf"
@@ -305,9 +309,35 @@ export function ShelfCustomizerDrawer({
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="relative z-10 pointer-events-auto w-full max-w-md ui-surface-panel border-l sm:border sm:m-3 sm:h-[calc(100dvh-1.5rem)] sm:rounded-2xl h-full h-[100dvh] flex flex-col shadow-[-24px_0_54px_rgba(0,0,0,0.45)] overflow-hidden">
+      <div
+        data-testid="customizer-drawer"
+        className={`relative z-10 pointer-events-auto w-full sm:max-w-md ui-surface-panel border-t sm:border sm:m-3 sm:h-[calc(100dvh-1.5rem)] rounded-t-2xl sm:rounded-2xl flex flex-col shadow-[0_-20px_54px_rgba(0,0,0,0.48)] sm:shadow-[-24px_0_54px_rgba(0,0,0,0.45)] overflow-hidden transition-[height] duration-200 ${
+          mobileExpanded ? 'h-[92dvh]' : 'h-[62dvh]'
+        }`}
+      >
         {/* Header */}
-        <div className="px-4 sm:px-5 pt-3.5 sm:pt-4 pb-3 border-b ui-surface-header space-y-2.5">
+        <div className="px-4 sm:px-5 pt-2 sm:pt-4 pb-3 border-b ui-surface-header space-y-2.5">
+          {/* Mobile sheet height toggle handle so users can see the live bookcase above */}
+          <div className="flex sm:hidden justify-center -mt-0.5 mb-0.5">
+            <button
+              type="button"
+              onClick={() => setMobileExpanded((v) => !v)}
+              aria-label={mobileExpanded ? 'Show live shelf preview' : 'Expand customizer sheet'}
+              className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] ui-text-muted hover:ui-text-primary cursor-pointer"
+            >
+              {mobileExpanded ? (
+                <>
+                  <ChevronDown className="w-3.5 h-3.5" />
+                  Show live preview
+                </>
+              ) : (
+                <>
+                  <ChevronUp className="w-3.5 h-3.5" />
+                  Expand
+                </>
+              )}
+            </button>
+          </div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <SlidersHorizontal className="w-4 h-4 text-[#c89d54]" />
@@ -319,12 +349,12 @@ export function ShelfCustomizerDrawer({
               type="button"
               onClick={onClose}
               aria-label="Close customizer"
-              className="p-2 sm:p-1.5 rounded-lg ui-text-muted hover:opacity-100 hover:bg-[#cfa458]/15 transition cursor-pointer"
+              className="p-2.5 sm:p-1.5 rounded-lg ui-text-muted hover:opacity-100 hover:bg-[#cfa458]/15 transition cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
-          <div className="inline-flex items-center gap-1 rounded-full border ui-surface-input p-0.5 text-[11px]">
+          <div className="inline-flex items-center gap-1 rounded-full border ui-surface-input p-0.5 text-xs sm:text-[11px] max-w-full overflow-x-auto no-scrollbar">
             {(
               [
                 { id: 'all', label: 'All' },
@@ -336,7 +366,7 @@ export function ShelfCustomizerDrawer({
                 key={tab.id}
                 type="button"
                 onClick={() => setSectionFilter(tab.id)}
-                className={`rounded-full px-3 py-1 transition cursor-pointer ${
+                className={`rounded-full px-3 py-1.5 sm:py-1 whitespace-nowrap shrink-0 transition cursor-pointer ${
                   sectionFilter === tab.id
                     ? 'bg-[#cfa458] text-[#1a1107] font-semibold'
                     : 'ui-text-secondary hover:ui-text-primary'
@@ -646,7 +676,7 @@ export function ShelfCustomizerDrawer({
                     data-testid={`sort-shelf-${opt.id}`}
                     disabled={sorting !== null}
                     onClick={() => handleSort(opt.id)}
-                    className={`rounded-md border ui-surface-input hover:border-[#cfa458] px-2.5 py-1.5 text-xs ui-text-secondary hover:ui-text-primary transition cursor-pointer disabled:opacity-50 ${
+                    className={`rounded-md border ui-surface-input hover:border-[#cfa458] px-2.5 py-2.5 sm:py-1.5 text-xs ui-text-secondary hover:ui-text-primary transition cursor-pointer disabled:opacity-50 ${
                       opt.id === 'author-last-name' ? 'col-span-2' : ''
                     }`}
                   >
@@ -719,7 +749,7 @@ export function ShelfCustomizerDrawer({
                         key={cols}
                         type="button"
                         onClick={() => setCompartmentsForRow(rowIdx, cols)}
-                        className={`px-2 py-1 rounded text-[11px] border transition cursor-pointer ${
+                        className={`px-2.5 py-1.5 sm:px-2 sm:py-1 rounded text-xs sm:text-[11px] border transition cursor-pointer ${
                           lvl.compartments.length === cols
                             ? 'bg-[#cfa458] border-[#e0b86c] text-[#1a1107] font-semibold'
                             : 'ui-surface-input ui-text-secondary hover:border-[#cfa458]/55'
@@ -778,7 +808,7 @@ export function ShelfCustomizerDrawer({
                           ? 'Optional plaque label (e.g. Fiction)'
                           : `Compartment ${colIdx + 1} plaque label`
                       }
-                      className="w-full rounded ui-surface-input border px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#cfa458]"
+                      className="w-full rounded ui-surface-input border px-2.5 py-2 sm:py-1.5 text-base sm:text-xs focus:outline-none focus:border-[#cfa458]"
                     />
                   ))}
                 </div>

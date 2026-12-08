@@ -342,7 +342,7 @@ function LibraryWorkspace() {
                     key={s.id}
                     type="button"
                     onClick={() => selectBookshelf(s.id, true)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 sm:py-1 text-xs border transition cursor-pointer shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 sm:px-3 sm:py-1 text-xs border transition cursor-pointer shrink-0 ${
                       active
                         ? isLightRoom
                           ? 'bg-[#2a2219] text-[#faf4e8] border-[#2a2219] font-medium shadow-sm'
@@ -377,7 +377,7 @@ function LibraryWorkspace() {
                 type="button"
                 onClick={() => setCreateShelfOpen(true)}
                 data-testid="quick-new-shelf-btn"
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 sm:py-1 text-xs border border-dashed transition cursor-pointer shrink-0 ${
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-2 sm:px-2.5 sm:py-1 text-xs border border-dashed transition cursor-pointer shrink-0 ${
                   isLightRoom
                     ? 'border-[#b9a78e] text-[#5d4e3d] hover:border-[#7d623b] hover:bg-white/60'
                     : 'border-[#c9a15c]/35 text-[#d7b572] hover:border-[#e0b86c] hover:bg-[#231912]/70'
@@ -515,7 +515,7 @@ function LibraryWorkspace() {
                     disabled={disabled}
                     aria-pressed={active}
                     onClick={() => setSpotlight((curr) => (curr === id ? 'all' : id))}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] transition whitespace-nowrap shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 sm:py-1 text-xs sm:text-[11px] min-h-[36px] sm:min-h-0 transition whitespace-nowrap shrink-0 ${
                       active
                         ? isLightRoom
                           ? 'bg-[#2a2219] text-[#faf4e8] font-semibold shadow-sm cursor-pointer'
@@ -579,7 +579,7 @@ function LibraryWorkspace() {
             }`}
           >
             <span className="sm:hidden">
-              Swipe between compartments &middot; Press &amp; hold a book to rearrange
+              Tap a book to inspect or move &middot; Press &amp; hold to reorder &middot; Use map above to switch compartments
             </span>
             <span className="hidden sm:inline">
               Click any spine to inspect &middot; Right-click for quick pose &amp; status &middot; Drag to rearrange

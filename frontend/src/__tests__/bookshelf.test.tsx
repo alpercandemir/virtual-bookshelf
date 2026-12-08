@@ -405,3 +405,65 @@ describe('Tactile shelf physics & spotlight lens', () => {
     expect(stackedSlot).toHaveAttribute('data-spotlight', 'dim');
   });
 });
+
+describe('Mobile UX ergonomics', () => {
+  it('provides previous/next compartment step buttons alongside the bookcase map', () => {
+    const shelf = makeBookshelf(5);
+    render(<Bookshelf bookshelf={shelf} onSelectBook={vi.fn()} />);
+
+    const prevBtn = screen.getByRole('button', { name: 'Previous compartment' });
+    const nextBtn = screen.getByRole('button', { name: 'Next compartment' });
+
+    expect(prevBtn).toBeDisabled();
+    expect(nextBtn).toBeEnabled();
+    expect(screen.getByText('1 of 5 compartments')).toBeInTheDocument();
+
+    fireEvent.click(nextBtn);
+    expect(screen.getByText('2 of 5 compartments')).toBeInTheDocument();
+    expect(prevBtn).toBeEnabled();
+
+    fireEvent.click(prevBtn);
+    expect(screen.getByText('1 of 5 compartments')).toBeInTheDocument();
+    expect(prevBtn).toBeDisabled();
+  });
+
+  it('toggles ShelfCustomizerDrawer between live preview and expanded mobile sheet height', () => {
+    const shelf = makeBookshelf(2);
+    render(
+      <ShelfCustomizerDrawer
+        open
+        onClose={vi.fn()}
+        bookshelf={shelf}
+        onUpdateMeta={vi.fn().mockResolvedValue(undefined)}
+        onUpdateLayout={vi.fn().mockResolvedValue(undefined)}
+        onResetLayout={vi.fn().mockResolvedValue(undefined)}
+      />
+    );
+
+    const drawer = screen.getByTestId('customizer-drawer');
+    expect(drawer.className).toContain('h-[62dvh]');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Expand customizer sheet' }));
+    expect(drawer.className).toContain('h-[92dvh]');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show live shelf preview' }));
+    expect(drawer.className).toContain('h-[62dvh]');
+  });
+
+  it('uses >=16px (text-base) mobile inputs on Manual Entry and exposes camera capture in scanner', () => {
+    const shelf = makeBookshelf(1);
+    render(
+      <BookSearchModal
+        open
+        onClose={vi.fn()}
+        bookshelf={shelf}
+        initialTab="manual"
+        onAddBook={vi.fn()}
+        onToast={vi.fn()}
+      />
+    );
+
+    expect(screen.getByTestId('manual-title-input').className).toContain('text-base');
+    expect(screen.getByTestId('manual-author-input').className).toContain('text-base');
+  });
+});

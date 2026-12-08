@@ -18,8 +18,10 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import {
+  ArrowDown,
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
   BookOpen,
   GripVertical,
   Plus,
@@ -246,7 +248,7 @@ function SortableShelfCard({
                 type="button"
                 aria-label={`Drag to reorder ${shelf.name}`}
                 title="Drag to reorder"
-                className="pointer-events-auto touch-none inline-flex items-center justify-center rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-sm border border-white/15 p-1.5 sm:p-1 text-[#f5e7cf] cursor-grab active:cursor-grabbing"
+                className="pointer-events-auto touch-none inline-flex items-center justify-center rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-sm border border-white/15 p-2 sm:p-1 text-[#f5e7cf] cursor-grab active:cursor-grabbing"
                 {...attributes}
                 {...listeners}
               >
@@ -340,20 +342,21 @@ function SortableShelfCard({
             </div>
           ) : (
             <>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5 sm:gap-1">
                 <button
                   type="button"
                   disabled={idx === 0 || busy}
                   onClick={() => onMove(-1)}
                   title="Move shelf earlier"
                   aria-label={`Move ${shelf.name} earlier`}
-                  className={`p-1.5 rounded-md border disabled:opacity-30 transition cursor-pointer ${
+                  className={`p-2.5 sm:p-1.5 rounded-md border disabled:opacity-30 transition cursor-pointer ${
                     isLightRoom
                       ? 'border-[#d6c8b4] text-[#463a2c] hover:bg-[#ede3d2]'
                       : 'border-[#c9a15c]/22 text-[#d6c2a5] hover:bg-[#2a1e15]'
                   }`}
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <ArrowUp className="w-4 h-4 md:hidden" />
+                  <ArrowLeft className="hidden md:block w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"
@@ -361,13 +364,14 @@ function SortableShelfCard({
                   onClick={() => onMove(1)}
                   title="Move shelf later"
                   aria-label={`Move ${shelf.name} later`}
-                  className={`p-1.5 rounded-md border disabled:opacity-30 transition cursor-pointer ${
+                  className={`p-2.5 sm:p-1.5 rounded-md border disabled:opacity-30 transition cursor-pointer ${
                     isLightRoom
                       ? 'border-[#d6c8b4] text-[#463a2c] hover:bg-[#ede3d2]'
                       : 'border-[#c9a15c]/22 text-[#d6c2a5] hover:bg-[#2a1e15]'
                   }`}
                 >
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowDown className="w-4 h-4 md:hidden" />
+                  <ArrowRight className="hidden md:block w-3.5 h-3.5" />
                 </button>
               </div>
 
@@ -375,13 +379,13 @@ function SortableShelfCard({
                 <button
                   type="button"
                   onClick={onCustomize}
-                  className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs transition cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 sm:gap-1 rounded-md border px-3 py-2 sm:px-2.5 sm:py-1 text-xs transition cursor-pointer ${
                     isLightRoom
                       ? 'border-[#d6c8b4] text-[#3a2f23] hover:bg-[#ede3d2]'
                       : 'border-[#c9a15c]/22 text-[#e0ceaf] hover:bg-[#2a1e15]'
                   }`}
                 >
-                  <SlidersHorizontal className="w-3 h-3" />
+                  <SlidersHorizontal className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
                   Theme &amp; Layout
                 </button>
 
@@ -390,9 +394,9 @@ function SortableShelfCard({
                   aria-label={`Share ${shelf.name}`}
                   title="Share shelf"
                   onClick={onShare}
-                  className="p-1.5 rounded-md border ui-surface-input ui-text-secondary cursor-pointer"
+                  className="p-2.5 sm:p-1.5 rounded-md border ui-surface-input ui-text-secondary cursor-pointer"
                 >
-                  <Share2 className="w-3.5 h-3.5" />
+                  <Share2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                 </button>
 
                 {totalShelves > 1 && (
@@ -401,9 +405,9 @@ function SortableShelfCard({
                     onClick={onRequestDelete}
                     title="Delete bookshelf"
                     aria-label={`Delete ${shelf.name}`}
-                    className="p-1.5 rounded-md text-red-400/80 hover:text-red-300 hover:bg-red-950/35 transition cursor-pointer"
+                    className="p-2.5 sm:p-1.5 rounded-md text-red-400/80 hover:text-red-300 hover:bg-red-950/35 transition cursor-pointer"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                   </button>
                 )}
               </div>

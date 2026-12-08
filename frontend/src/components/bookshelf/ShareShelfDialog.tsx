@@ -84,7 +84,10 @@ export function ShareShelfDialog({
       aria-labelledby="share-shelf-heading"
       ref={dialog}
       onClose={onClose}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border ui-surface-panel p-5 shadow-2xl backdrop:bg-black/70"
+      onClick={(e) => {
+        if (e.target === dialog.current) onClose();
+      }}
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border ui-surface-panel p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl backdrop:bg-black/70"
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id="share-shelf-heading" className="font-display text-2xl font-semibold ui-text-primary">
@@ -134,7 +137,7 @@ export function ShareShelfDialog({
             <button
               type="button"
               onClick={() => downloadFile(image.file, image.file.name)}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#cfa458] px-3 py-2 text-sm font-semibold text-[#1a1107] cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#cfa458] px-3.5 py-2.5 sm:px-3 sm:py-2 min-h-[44px] sm:min-h-0 text-sm font-semibold text-[#1a1107] cursor-pointer"
             >
               <Download aria-hidden="true" className="h-4 w-4" />
               Download PNG
@@ -144,7 +147,7 @@ export function ShareShelfDialog({
                 type="button"
                 disabled={sharing}
                 onClick={shareImage}
-                className="inline-flex items-center gap-2 rounded-lg border ui-surface-input px-3 py-2 text-sm cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg border ui-surface-input px-3.5 py-2.5 sm:px-3 sm:py-2 min-h-[44px] sm:min-h-0 text-sm cursor-pointer disabled:opacity-50"
               >
                 <Share2 aria-hidden="true" className="h-4 w-4" />
                 Share image
