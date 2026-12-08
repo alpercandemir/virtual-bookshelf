@@ -393,6 +393,10 @@ export const BookVisual = React.memo(function BookVisual({
         onClick={() => onSelect?.(shelfBook)}
         onContextMenu={(e) => {
           if (!onContextMenuBook || isOverlay) return;
+          if (window.matchMedia?.('(pointer: coarse)')?.matches) {
+            e.preventDefault();
+            return;
+          }
           e.preventDefault();
           onContextMenuBook(shelfBook, { x: e.clientX, y: e.clientY });
         }}

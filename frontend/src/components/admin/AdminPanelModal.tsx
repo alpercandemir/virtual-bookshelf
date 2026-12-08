@@ -199,7 +199,7 @@ export function AdminPanelModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-5 bg-black/70 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-panel-title"
@@ -208,7 +208,7 @@ export function AdminPanelModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-3xl max-h-[90dvh] flex flex-col rounded-2xl border border-[#c9a15c]/30 bg-[#1a130e] text-[#f5ead6] shadow-[0_28px_70px_rgba(0,0,0,0.8)] overflow-hidden">
+      <div className="w-full max-w-3xl max-h-[94dvh] sm:max-h-[90dvh] flex flex-col rounded-t-2xl rounded-b-none sm:rounded-2xl border-t sm:border border-[#c9a15c]/30 bg-[#1a130e] text-[#f5ead6] shadow-[0_28px_70px_rgba(0,0,0,0.8)] overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-[#c9a15c]/20 bg-[#140e0a]">
           <div className="flex items-center gap-2.5">
@@ -235,7 +235,7 @@ export function AdminPanelModal({
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-6">
           {/* Create User Section */}
           <section className="rounded-xl border border-[#c9a15c]/20 bg-[#140f0b]/80 p-4 sm:p-5">
             <div className="flex items-center gap-2 mb-4">
@@ -295,7 +295,7 @@ export function AdminPanelModal({
                     value={newUsername}
                     onChange={(e) => setNewUsername(e.target.value)}
                     placeholder="e.g. reader_jane"
-                    className="w-full rounded-lg bg-[#0f0b08] border border-[#c9a15c]/25 px-3 py-2 text-sm text-[#f7eedf] placeholder:text-[#6d5c48] focus:outline-none focus:border-[#d8b168]"
+                    className="w-full rounded-lg bg-[#0f0b08] border border-[#c9a15c]/25 px-3 py-2 text-base sm:text-sm text-[#f7eedf] placeholder:text-[#8d7962] focus:outline-none focus:border-[#d8b168]"
                   />
                 </div>
 
@@ -328,7 +328,7 @@ export function AdminPanelModal({
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="At least 8 characters"
-                      className="w-full rounded-lg bg-[#0f0b08] border border-[#c9a15c]/25 pl-3 pr-9 py-2 text-sm text-[#f7eedf] placeholder:text-[#6d5c48] focus:outline-none focus:border-[#d8b168]"
+                      className="w-full rounded-lg bg-[#0f0b08] border border-[#c9a15c]/25 pl-3 pr-9 py-2 text-base sm:text-sm text-[#f7eedf] placeholder:text-[#8d7962] focus:outline-none focus:border-[#d8b168]"
                     />
                     <button
                       type="button"
@@ -394,15 +394,15 @@ export function AdminPanelModal({
                 </h3>
               </div>
 
-              <div className="flex items-center gap-2">
-                <div className="relative">
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <div className="relative flex-1 sm:flex-none">
                   <Search className="w-3.5 h-3.5 text-[#988267] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={filter}
                     onChange={(e) => setFilter(e.target.value)}
                     placeholder="Filter username..."
-                    className="rounded-lg bg-[#120d09] border border-[#c9a15c]/22 pl-8 pr-3 py-1.5 text-xs text-[#f7eedf] placeholder:text-[#6d5c48] focus:outline-none focus:border-[#d8b168] w-44 sm:w-52"
+                    className="rounded-lg bg-[#120d09] border border-[#c9a15c]/22 pl-8 pr-3 py-2 sm:py-1.5 text-base sm:text-xs text-[#f7eedf] placeholder:text-[#8d7962] focus:outline-none focus:border-[#d8b168] w-full sm:w-52"
                   />
                 </div>
                 <button
@@ -410,7 +410,7 @@ export function AdminPanelModal({
                   onClick={fetchUsers}
                   disabled={loading}
                   title="Refresh user list"
-                  className="rounded-lg border border-[#c9a15c]/22 bg-[#120d09] hover:bg-[#221811] p-1.5 text-[#cbb698] cursor-pointer"
+                  className="rounded-lg border border-[#c9a15c]/22 bg-[#120d09] hover:bg-[#221811] p-2.5 sm:p-1.5 text-[#cbb698] cursor-pointer shrink-0"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
                 </button>
@@ -539,7 +539,7 @@ export function AdminPanelModal({
                               value={resetPasswordValue}
                               onChange={(e) => setResetPasswordValue(e.target.value)}
                               placeholder="New password (min 8 chars)"
-                              className="w-full rounded-md bg-[#0f0b08] border border-[#c9a15c]/30 pl-2.5 pr-8 py-1.5 text-xs text-[#f7eedf] placeholder:text-[#6d5c48] focus:outline-none focus:border-[#d8b168]"
+                              className="w-full rounded-md bg-[#0f0b08] border border-[#c9a15c]/30 pl-2.5 pr-8 py-2 sm:py-1.5 text-base sm:text-xs text-[#f7eedf] placeholder:text-[#8d7962] focus:outline-none focus:border-[#d8b168]"
                             />
                             <button
                               type="button"

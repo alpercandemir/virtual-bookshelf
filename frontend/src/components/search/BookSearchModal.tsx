@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -164,7 +164,7 @@ function ResultCard({
                 aria-label={`Choose edition for ${item.title}`}
                 value={selectedEditionIdx}
                 onChange={(e) => setSelectedEditionIdx(Number(e.target.value))}
-                className="flex-1 min-w-0 h-7 rounded ui-surface-input border px-2 text-[11px] truncate"
+                className="flex-1 min-w-0 h-10 sm:h-7 rounded ui-surface-input border px-2 text-base sm:text-[11px] truncate"
               >
                 {item.editions.map((ed, idx) => (
                   <option key={`${ed.providerBookId}-${idx}`} value={idx}>
@@ -322,6 +322,17 @@ export function BookSearchModal({
   );
 
   const [scanSaving, setScanSaving] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const manualTitleInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!open || !window.matchMedia?.('(pointer: fine)')?.matches) return;
+    if (activeTab === 'search') {
+      searchInputRef.current?.focus();
+    } else if (activeTab === 'manual') {
+      manualTitleInputRef.current?.focus();
+    }
+  }, [open, activeTab]);
 
   useEffect(() => {
     if (open) {
@@ -518,7 +529,7 @@ export function BookSearchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-6 bg-black/70 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-black/70 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Add Book to Bookshelf"
@@ -528,7 +539,7 @@ export function BookSearchModal({
     >
       <div
         data-testid="book-search-modal"
-        className="w-full max-w-3xl max-h-[94dvh] sm:max-h-[90vh] rounded-2xl border ui-surface-panel shadow-[0_32px_80px_rgba(0,0,0,0.65)] flex flex-col overflow-hidden"
+        className="w-full max-w-3xl max-h-[95dvh] sm:max-h-[90vh] rounded-t-2xl rounded-b-none sm:rounded-2xl border-t sm:border ui-surface-panel shadow-[0_32px_80px_rgba(0,0,0,0.65)] flex flex-col overflow-hidden"
       >
         {/* Header with Integrated Search / Manual Entry Tabs */}
         <div className="px-4 sm:px-6 pt-3.5 sm:pt-4 pb-3 border-b ui-surface-header space-y-3">
@@ -551,62 +562,65 @@ export function BookSearchModal({
               onClick={onClose}
               disabled={scanSaving}
               aria-label="Close add book dialog"
-              className="p-1.5 rounded-lg ui-text-muted hover:opacity-100 hover:bg-[#cfa458]/15 transition cursor-pointer"
+              className="p-2.5 sm:p-1.5 rounded-lg ui-text-muted hover:opacity-100 hover:bg-[#cfa458]/15 transition cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Segmented Mode Tabs + Hover Hint on Manual Entry */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-1 rounded-xl border ui-surface-input p-1">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+            <div className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex items-center gap-1 rounded-xl border ui-surface-input p-1">
               <button
                 type="button"
                 onClick={() => setActiveTab('search')}
                 disabled={scanSaving}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 sm:px-3 py-2 sm:py-1.5 text-xs font-medium transition cursor-pointer whitespace-nowrap ${
                   activeTab === 'search'
                     ? 'bg-[#cfa458] text-[#1a1107] font-semibold shadow-sm'
                     : 'ui-text-secondary hover:ui-text-primary'
                 }`}
               >
-                <Search className="w-3.5 h-3.5" />
-                Search Catalog
+                <Search className="w-3.5 h-3.5 shrink-0" />
+                <span className="sm:hidden">Search</span>
+                <span className="hidden sm:inline">Search Catalog</span>
               </button>
 
               <button
                 type="button"
                 data-testid="scan-photo-tab-btn"
                 onClick={() => setActiveTab('scan')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 sm:px-3 py-2 sm:py-1.5 text-xs font-medium transition cursor-pointer whitespace-nowrap ${
                   activeTab === 'scan'
                     ? 'bg-[#cfa458] text-[#1a1107] font-semibold shadow-sm'
                     : 'ui-text-secondary hover:ui-text-primary'
                 }`}
               >
-                <Camera className="w-3.5 h-3.5" />
-                Scan Photo
+                <Camera className="w-3.5 h-3.5 shrink-0" />
+                <span className="sm:hidden">Scan</span>
+                <span className="hidden sm:inline">Scan Photo</span>
               </button>
 
-              <div className="relative group/manual-tab">
+              <div className="relative group/manual-tab flex">
                 <button
                   type="button"
                   onClick={() => switchToManual()}
                   disabled={scanSaving}
                   title="If you couldn't find the book in search, you can add it manually here"
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                  className={`w-full inline-flex items-center justify-center gap-1.5 rounded-lg px-2 sm:px-3 py-2 sm:py-1.5 text-xs font-medium transition cursor-pointer whitespace-nowrap ${
                     activeTab === 'manual'
                       ? 'bg-[#cfa458] text-[#1a1107] font-semibold shadow-sm'
                       : 'ui-text-secondary hover:ui-text-primary'
                   }`}
                 >
-                  <BookPlus className="w-3.5 h-3.5" />
-                  Manual Entry
+                  <BookPlus className="w-3.5 h-3.5 shrink-0" />
+                  <span className="sm:hidden">Manual</span>
+                  <span className="hidden sm:inline">Manual Entry</span>
                 </button>
                 {activeTab === 'search' && (
                   <div
                     role="tooltip"
-                    className="pointer-events-none opacity-0 group-hover/manual-tab:opacity-100 transition-opacity duration-150 absolute left-1/2 -translate-x-1/2 top-full mt-2 z-40 w-60 rounded-lg border border-[#cfa458]/40 bg-[#16100b] px-3 py-2 text-[11px] leading-snug text-[#f4e6ce] shadow-xl text-center"
+                    className="hidden sm:block pointer-events-none opacity-0 group-hover/manual-tab:opacity-100 transition-opacity duration-150 absolute left-1/2 -translate-x-1/2 top-full mt-2 z-40 w-60 rounded-lg border border-[#cfa458]/40 bg-[#16100b] px-3 py-2 text-[11px] leading-snug text-[#f4e6ce] shadow-xl text-center"
                   >
                     Couldn&apos;t find the book in search? Add a custom edition manually.
                   </div>
@@ -758,8 +772,8 @@ export function BookSearchModal({
                 <div className="relative flex-1 min-w-0">
                   <Search className="w-4 h-4 ui-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
+                    ref={searchInputRef}
                     type="search"
-                    autoFocus
                     data-testid="book-search-input"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
@@ -793,7 +807,7 @@ export function BookSearchModal({
                     key={m.value}
                     type="button"
                     onClick={() => setSearchType(m.value)}
-                    className={`px-2.5 py-1 rounded-md text-xs transition cursor-pointer ${
+                    className={`px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-md text-xs transition cursor-pointer ${
                       searchType === m.value
                         ? 'bg-[#cfa458]/20 ui-text-primary border border-[#cfa458]/50 font-medium'
                         : 'ui-text-muted hover:ui-text-primary'
@@ -895,13 +909,13 @@ export function BookSearchModal({
             </div>
 
             {response && (response.page > 1 || response.hasMore) && (
-              <div className="px-4 sm:px-6 py-3 border-t ui-surface-header flex justify-end">
+              <div className="px-4 sm:px-6 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t ui-surface-header flex justify-end">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     disabled={loading || page <= 1}
                     onClick={() => runSearch(page - 1)}
-                    className="inline-flex items-center gap-1 rounded border ui-surface-input px-2.5 py-1 text-xs ui-text-secondary disabled:opacity-40 hover:border-[#cfa458] cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded border ui-surface-input px-3 py-2 sm:px-2.5 sm:py-1 text-xs ui-text-secondary disabled:opacity-40 hover:border-[#cfa458] cursor-pointer"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                     Prev
@@ -913,7 +927,7 @@ export function BookSearchModal({
                     type="button"
                     disabled={loading || !response.hasMore}
                     onClick={() => runSearch(page + 1)}
-                    className="inline-flex items-center gap-1 rounded border ui-surface-input px-2.5 py-1 text-xs ui-text-secondary disabled:opacity-40 hover:border-[#cfa458] cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded border ui-surface-input px-3 py-2 sm:px-2.5 sm:py-1 text-xs ui-text-secondary disabled:opacity-40 hover:border-[#cfa458] cursor-pointer"
                   >
                     Next
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -937,7 +951,7 @@ export function BookSearchModal({
           <form
             data-testid="manual-book-modal"
             onSubmit={handleManualSubmit}
-            className="flex-1 overflow-y-auto library-scroll p-4 sm:p-6 space-y-4"
+            className="flex-1 overflow-y-auto library-scroll p-4 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4"
           >
             {manualError && (
               <div
@@ -955,14 +969,14 @@ export function BookSearchModal({
                   Book Title *
                 </label>
                 <input
+                  ref={manualTitleInputRef}
                   type="text"
                   required
-                  autoFocus
                   data-testid="manual-title-input"
                   value={manualTitle}
                   onChange={(e) => setManualTitle(e.target.value)}
                   placeholder="e.g. The Architecture of Happiness"
-                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-sm focus:outline-none focus:border-[#cfa458]"
+                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm focus:outline-none focus:border-[#cfa458]"
                 />
               </div>
 
@@ -976,7 +990,7 @@ export function BookSearchModal({
                   value={authorsText}
                   onChange={(e) => setAuthorsText(e.target.value)}
                   placeholder="e.g. Alain de Botton"
-                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-sm focus:outline-none focus:border-[#cfa458]"
+                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm focus:outline-none focus:border-[#cfa458]"
                 />
               </div>
             </div>
@@ -989,7 +1003,7 @@ export function BookSearchModal({
                 <select
                   value={format}
                   onChange={(e) => setFormat(e.target.value as BookFormat)}
-                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-sm"
+                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm"
                 >
                   <option value="hardcover">Hardcover</option>
                   <option value="trade-paperback">Trade Paperback</option>
@@ -1009,7 +1023,7 @@ export function BookSearchModal({
                   max={3000}
                   value={pageCount}
                   onChange={(e) => setPageCount(e.target.value)}
-                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-sm"
+                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm"
                 />
               </div>
 
@@ -1022,7 +1036,7 @@ export function BookSearchModal({
                   value={publicationDate}
                   onChange={(e) => setPublicationDate(e.target.value)}
                   placeholder="2006"
-                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-sm"
+                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm"
                 />
               </div>
             </div>
@@ -1037,7 +1051,7 @@ export function BookSearchModal({
                   value={publisher}
                   onChange={(e) => setPublisher(e.target.value)}
                   placeholder="Optional"
-                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-sm"
+                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm"
                 />
               </div>
               <div>
@@ -1049,7 +1063,7 @@ export function BookSearchModal({
                   value={isbn}
                   onChange={(e) => setIsbn(e.target.value)}
                   placeholder="10 or 13 digits"
-                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-sm"
+                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm"
                 />
               </div>
             </div>
@@ -1074,12 +1088,12 @@ export function BookSearchModal({
                 )}
               </label>
 
-              <label className="inline-flex items-center gap-1.5 rounded-md border ui-surface-input hover:border-[#cfa458] px-2.5 py-1.5 text-xs ui-text-secondary cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 rounded-md border ui-surface-input hover:border-[#cfa458] px-3 py-2 sm:px-2.5 sm:py-1.5 text-xs ui-text-secondary cursor-pointer">
                 <Upload className="w-3.5 h-3.5 text-[#c89d54]" />
                 {uploadedCoverUrl ? 'Cover Attached ✓' : 'Upload Cover Image'}
                 <input
                   type="file"
-                  accept="image/png,image/jpeg,image/webp"
+                  accept="image/*"
                   className="hidden"
                   onChange={(e) => handleUploadCover(e.target.files?.[0])}
                 />
@@ -1095,24 +1109,24 @@ export function BookSearchModal({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Optional summary or personal edition notes..."
-                className="w-full rounded-lg ui-surface-input border px-3 py-2 text-sm focus:outline-none focus:border-[#cfa458]"
+                className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm focus:outline-none focus:border-[#cfa458]"
               />
             </div>
 
-            <div className="pt-2 flex items-center justify-between gap-2">
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-2.5">
               <button
                 type="button"
                 onClick={() => setActiveTab('search')}
-                className="text-xs text-[#c89d54] hover:underline cursor-pointer"
+                className="py-2 sm:py-1 text-xs text-[#c89d54] hover:underline cursor-pointer"
               >
-                ← Back to Catalog Search
+                ← Back to Search
               </button>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 ml-auto">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-lg border ui-surface-input px-4 py-2 text-xs ui-text-secondary hover:border-[#cfa458] cursor-pointer"
+                  className="rounded-lg border ui-surface-input px-4 py-2.5 sm:py-2 text-xs ui-text-secondary hover:border-[#cfa458] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1129,7 +1143,7 @@ export function BookSearchModal({
                       : undefined
                   }
                   data-testid="manual-submit-btn"
-                  className={`rounded-lg font-semibold text-sm px-5 py-2 shadow transition disabled:opacity-55 ${
+                  className={`rounded-lg font-semibold text-sm px-5 py-2.5 sm:py-2 shadow transition disabled:opacity-55 ${
                     selectedStatus?.isFull
                       ? 'ui-alert-danger border cursor-not-allowed'
                       : 'bg-gradient-to-b from-[#cfa458] to-[#a77a32] hover:from-[#dbb268] hover:to-[#b5873c] text-[#1b1208] cursor-pointer'

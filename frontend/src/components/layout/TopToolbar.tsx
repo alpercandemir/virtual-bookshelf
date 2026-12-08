@@ -69,11 +69,11 @@ export function TopToolbar({
         isLightRoom ? 'text-[#231d17]' : 'text-[#f6ead7]'
       }`}
     >
-      <div className="max-w-6xl mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-5 pb-2 flex items-center justify-between gap-2 sm:gap-4">
+      <div className="max-w-6xl mx-auto px-3.5 sm:px-6 pt-[max(0.875rem,env(safe-area-inset-top))] sm:pt-5 pb-2 flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Museum Wall Placard Typography (No heavy icon box or SaaS bar) */}
         <div className="min-w-0">
           <div className="flex items-center gap-2 min-w-0">
-            <h1 className="font-display text-2xl sm:text-3xl font-semibold truncate leading-tight tracking-wide">
+            <h1 className="font-display text-xl sm:text-3xl font-semibold truncate leading-tight tracking-wide">
               {viewMode === 'overview' ? 'All Bookshelves' : bookshelf.name}
             </h1>
             {viewMode === 'single' && bookshelf.tag && (
@@ -109,7 +109,7 @@ export function TopToolbar({
             data-testid="open-library-find-btn"
             title="Find a book in your library (⌘K)"
             aria-label="Find in my library"
-            className={`inline-flex items-center justify-center gap-1.5 rounded-full border text-xs w-9 h-9 sm:w-auto sm:h-9 sm:px-3 transition cursor-pointer whitespace-nowrap shrink-0 ${pillBtnClass}`}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-full border text-xs w-10 h-10 sm:w-auto sm:h-9 sm:px-3 transition cursor-pointer whitespace-nowrap shrink-0 ${pillBtnClass}`}
           >
             <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#c49849] shrink-0" />
             <span className="hidden lg:inline">Find</span>
@@ -154,9 +154,9 @@ export function TopToolbar({
                 data-testid="quick-scan-shelf-btn"
                 title="Scan a real bookshelf photo with AI"
                 aria-label="Scan shelf photo"
-                className={`hidden md:inline-flex items-center justify-center gap-1.5 rounded-full border text-xs h-9 px-3 transition cursor-pointer whitespace-nowrap shrink-0 ${pillBtnClass}`}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-full border text-xs w-10 h-10 sm:w-auto sm:h-9 sm:px-3 transition cursor-pointer whitespace-nowrap shrink-0 ${pillBtnClass}`}
               >
-                <Camera className="w-3.5 h-3.5 text-[#c49849] shrink-0" />
+                <Camera className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#c49849] shrink-0" />
                 <span className="hidden lg:inline">Scan</span>
               </button>
 
@@ -164,7 +164,7 @@ export function TopToolbar({
                 type="button"
                 onClick={() => onOpenSearch('search')}
                 data-testid="open-search-btn"
-                className="inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-full bg-gradient-to-b from-[#d4aa5e] to-[#ab7e35] hover:from-[#dfb76c] hover:to-[#b8893e] text-[#1a1107] font-semibold text-xs h-9 px-3 sm:px-4 shadow-[0_4px_16px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,244,214,0.48)] transition cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-full bg-gradient-to-b from-[#d4aa5e] to-[#ab7e35] hover:from-[#dfb76c] hover:to-[#b8893e] text-[#1a1107] font-semibold text-xs h-10 sm:h-9 px-3.5 sm:px-4 shadow-[0_4px_16px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,244,214,0.48)] transition cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Plus className="w-4 h-4 shrink-0" />
                 <span className="sm:hidden">Add</span>
@@ -196,7 +196,7 @@ export function TopToolbar({
             <button
               type="button"
               onClick={onOpenCreateShelf}
-              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-full bg-gradient-to-b from-[#d4aa5e] to-[#ab7e35] hover:from-[#dfb76c] hover:to-[#b8893e] text-[#1a1107] font-semibold text-xs h-9 px-3 sm:px-4 shadow transition cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-full bg-gradient-to-b from-[#d4aa5e] to-[#ab7e35] hover:from-[#dfb76c] hover:to-[#b8893e] text-[#1a1107] font-semibold text-xs h-10 sm:h-9 px-3.5 sm:px-4 shadow transition cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4 shrink-0" />
               <span className="sm:hidden">New</span>
@@ -213,7 +213,7 @@ export function TopToolbar({
               aria-haspopup="menu"
               aria-label={`Account menu for ${user.username}`}
               data-testid="account-menu-btn"
-              className={`inline-flex items-center justify-center gap-1.5 rounded-full border w-9 h-9 sm:w-auto sm:h-9 sm:px-3 text-xs transition cursor-pointer ${pillBtnClass}`}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-full border w-10 h-10 sm:w-auto sm:h-9 sm:px-3 text-xs transition cursor-pointer ${pillBtnClass}`}
             >
               <User className="hidden sm:block w-3.5 h-3.5 text-[#c49849]" />
               <MoreHorizontal className="sm:hidden w-5 h-5" />
@@ -298,9 +298,9 @@ export function TopToolbar({
                         setMenuOpen(false);
                         onSeedSamples();
                       }}
-                      className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-xs ui-text-secondary hover:bg-[#cfa458]/15 cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3.5 py-3 sm:py-2 text-left text-sm sm:text-xs ui-text-secondary hover:bg-[#cfa458]/15 cursor-pointer"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-[#c89d54]" />
+                      <Sparkles className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#c89d54]" />
                       Stock Sample Classics
                     </button>
                   )}
@@ -314,9 +314,9 @@ export function TopToolbar({
                         setMenuOpen(false);
                         onOpenAdminPanel();
                       }}
-                      className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-xs ui-text-secondary hover:bg-[#cfa458]/15 cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3.5 py-3 sm:py-2 text-left text-sm sm:text-xs ui-text-secondary hover:bg-[#cfa458]/15 cursor-pointer"
                     >
-                      <Shield className="w-3.5 h-3.5 text-[#c89d54]" />
+                      <Shield className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#c89d54]" />
                       Admin Panel
                     </button>
                   )}
@@ -330,9 +330,9 @@ export function TopToolbar({
                       setMenuOpen(false);
                       onLogout();
                     }}
-                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-xs text-red-400 hover:bg-red-500/10 cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-3.5 py-3 sm:py-2 text-left text-sm sm:text-xs text-red-400 hover:bg-red-500/10 cursor-pointer"
                   >
-                    <LogOut className="w-3.5 h-3.5" />
+                    <LogOut className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                     Sign Out
                   </button>
                 </div>

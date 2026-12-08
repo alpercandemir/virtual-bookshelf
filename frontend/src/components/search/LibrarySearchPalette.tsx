@@ -139,7 +139,7 @@ export function LibrarySearchPalette({
             type="button"
             onClick={onClose}
             aria-label="Close library search"
-            className="p-1 rounded-md ui-text-muted hover:opacity-100 cursor-pointer"
+            className="p-2 sm:p-1 rounded-md ui-text-muted hover:opacity-100 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -159,7 +159,7 @@ export function LibrarySearchPalette({
               key={f.id}
               type="button"
               onClick={() => setStatusFilter(f.id)}
-              className={`px-2.5 py-1 rounded-full border transition cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-full border transition cursor-pointer whitespace-nowrap shrink-0 ${
                 statusFilter === f.id
                   ? 'bg-[#cfa458] text-[#1a1107] border-[#e2be79] font-semibold'
                   : 'border-current/15 ui-text-secondary hover:border-[#cfa458]/50'
@@ -202,6 +202,10 @@ export function LibrarySearchPalette({
                 <div
                   key={hit.shelfBook.id}
                   onMouseEnter={() => setActiveIdx(idx)}
+                  onClick={() => {
+                    onShowOnShelf(hit.shelf.id, hit.shelfBook);
+                    onClose();
+                  }}
                   className={`w-full flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 rounded-xl text-left transition cursor-pointer ${
                     isSelected
                       ? 'bg-[#cfa458]/20 ring-1 ring-[#cfa458]/45'
@@ -237,9 +241,27 @@ export function LibrarySearchPalette({
                     <p className="text-xs ui-text-secondary truncate">
                       {hit.shelfBook.book.authors.join(', ') || 'Unknown Author'}
                     </p>
+                    <div className="flex sm:hidden flex-wrap items-center gap-1.5 mt-1 text-[10px] ui-text-muted">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-current/15 px-2 py-0.5 ui-text-secondary">
+                        {hit.shelf.name}
+                        {hit.shelf.tag && (
+                          <>
+                            <Tag className="w-2.5 h-2.5 text-[#c89d54]" />
+                            {hit.shelf.tag}
+                          </>
+                        )}
+                      </span>
+                      <span>{hit.compartmentLabel}</span>
+                      {rating && (
+                        <span className="inline-flex items-center gap-0.5 text-[#d7a94e] font-medium">
+                          <Star className="w-2.5 h-2.5 fill-current" />
+                          {rating}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="text-right max-w-[35%] break-words">
+                  <div className="hidden sm:block text-right max-w-[35%] break-words">
                     <span className="inline-flex items-center gap-1 rounded-full border border-current/15 px-2 py-0.5 text-[10px] ui-text-secondary">
                       {hit.shelf.name}
                       {hit.shelf.tag && (
@@ -262,12 +284,20 @@ export function LibrarySearchPalette({
                   <div className="flex w-full gap-2 pl-6">
                     <button type="button" className="find-result-action font-semibold"
                       aria-label={`Show ${hit.shelfBook.book.title} on shelf`}
-                      onClick={() => { onShowOnShelf(hit.shelf.id, hit.shelfBook); onClose(); }}>
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onShowOnShelf(hit.shelf.id, hit.shelfBook);
+                        onClose();
+                      }}>
                       Show on shelf
                     </button>
                     <button type="button" className="find-result-action"
                       aria-label={`Open details for ${hit.shelfBook.book.title}`}
-                      onClick={() => { onSelectResult(hit.shelf.id, hit.shelfBook); onClose(); }}>
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectResult(hit.shelf.id, hit.shelfBook);
+                        onClose();
+                      }}>
                       Open details
                     </button>
                   </div>

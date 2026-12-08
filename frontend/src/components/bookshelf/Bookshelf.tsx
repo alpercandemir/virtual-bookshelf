@@ -28,6 +28,8 @@ import {
   Bookmark,
   BookOpen,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Circle,
   Eye,
   Layers,
@@ -196,9 +198,7 @@ export function Bookshelf({
   const touch = React.useRef<{
     x: number;
     y: number;
-    row: HTMLElement | null;
-    scrollLeft: number;
-    panning: boolean;
+    canScrollRow: boolean;
   } | null>(null);
   const match = selection ? findBookAndCompartment(compartments, selection.bookId) : null;
   const selected = match?.book;
@@ -445,31 +445,13 @@ export function Bookshelf({
             return;
           }
           const point = event.touches[0];
-          const book = (event.target as HTMLElement).closest('.book-slot');
-          const row = book?.closest<HTMLElement>('.shelf-books-row') ?? null;
+          const row = (event.target as HTMLElement).closest<HTMLElement>('.shelf-books-row');
+          const canScrollRow = Boolean(row && row.scrollWidth > row.clientWidth + 2);
           touch.current = {
             x: point.clientX,
             y: point.clientY,
-            row,
-            scrollLeft: row?.scrollLeft ?? 0,
-            panning: false,
+            canScrollRow,
           };
-        }}
-        onTouchMove={(event) => {
-          const start = touch.current;
-          if (!start?.row || !window.matchMedia('(max-width: 639px)').matches) return;
-          const dx = event.touches[0].clientX - start.x;
-          const dy = event.touches[0].clientY - start.y;
-          if (Math.abs(dx) <= Math.abs(dy) || Math.abs(dx) < 8) return;
-          const row = start.row;
-          if (
-            dx > 0
-              ? start.scrollLeft > 1
-              : start.scrollLeft + row.clientWidth < row.scrollWidth - 1
-          ) {
-            row.scrollLeft = start.scrollLeft - dx;
-            start.panning = true;
-          }
         }}
         onTouchCancel={() => {
           touch.current = null;
@@ -477,11 +459,10 @@ export function Bookshelf({
         onTouchEnd={(event) => {
           const start = touch.current;
           touch.current = null;
-          if (!start || !window.matchMedia('(max-width: 639px)').matches) return;
+          if (!start || start.canScrollRow || !window.matchMedia('(max-width: 639px)').matches) return;
           const dx = event.changedTouches[0].clientX - start.x;
           const dy = event.changedTouches[0].clientY - start.y;
-          if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-          if (start.panning) return;
+          if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
           navigate(dx < 0 ? 1 : -1);
         }}
         className="bookshelf-stage w-full px-1 sm:px-6 pt-2 sm:pt-4 pb-6 sm:pb-10"
@@ -490,30 +471,54 @@ export function Bookshelf({
           <nav className="compartment-nav sm:hidden" aria-label="Bookcase map">
             <div className="min-w-0">
               {currentComp.settings.label && (
-                <p className="font-display text-xl">{currentComp.settings.label}</p>
+                <p className="font-display text-xl truncate">{currentComp.settings.label}</p>
               )}
               <p className="text-xs ui-text-secondary">
                 {compartments.indexOf(currentComp) + 1} of {compartments.length} compartments
               </p>
             </div>
-            <div className="compartment-map">
-              {levels.map((level) => (
-                <div key={level.row}>
-                  {level.compartments.map((comp) => (
-                    <button
-                      type="button"
-                      key={comp.id}
-                      style={{ flexGrow: comp.widthRatio }}
-                      aria-label={`Show ${describeCompartment(comp)}`}
-                      aria-pressed={comp.id === currentComp.id}
-                      onClick={() => {
-                        setPhoneCompartmentId(comp.id);
-                        setSelection(null);
-                      }}
-                    />
-                  ))}
-                </div>
-              ))}
+            <div className="compartment-nav-controls">
+              {compartments.length > 1 && (
+                <button
+                  type="button"
+                  className="compartment-step-btn"
+                  disabled={compartments.indexOf(currentComp) <= 0}
+                  aria-label="Previous compartment"
+                  onClick={() => navigate(-1)}
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+              )}
+              <div className="compartment-map">
+                {levels.map((level) => (
+                  <div key={level.row}>
+                    {level.compartments.map((comp) => (
+                      <button
+                        type="button"
+                        key={comp.id}
+                        style={{ flexGrow: comp.widthRatio }}
+                        aria-label={`Show ${describeCompartment(comp)}`}
+                        aria-pressed={comp.id === currentComp.id}
+                        onClick={() => {
+                          setPhoneCompartmentId(comp.id);
+                          setSelection(null);
+                        }}
+                      />
+                    ))}
+                  </div>
+                ))}
+              </div>
+              {compartments.length > 1 && (
+                <button
+                  type="button"
+                  className="compartment-step-btn"
+                  disabled={compartments.indexOf(currentComp) >= compartments.length - 1}
+                  aria-label="Next compartment"
+                  onClick={() => navigate(1)}
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              )}
             </div>
           </nav>
         )}

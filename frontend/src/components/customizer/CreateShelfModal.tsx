@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Library, Sparkles, Tag, X } from 'lucide-react';
 import {
   ROOM_THEMES,
@@ -39,6 +39,13 @@ export function CreateShelfModal({ open, onClose, onCreate }: CreateShelfModalPr
   const [seedSamples, setSeedSamples] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (open && window.matchMedia?.('(pointer: fine)')?.matches) {
+      nameInputRef.current?.focus();
+    }
+  }, [open]);
 
   if (!open) return null;
 
@@ -75,7 +82,7 @@ export function CreateShelfModal({ open, onClose, onCreate }: CreateShelfModalPr
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2.5 sm:p-4 bg-black/70 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Create New Bookshelf"
@@ -85,7 +92,7 @@ export function CreateShelfModal({ open, onClose, onCreate }: CreateShelfModalPr
     >
       <div
         data-testid="create-shelf-modal"
-        className="w-full max-w-xl max-h-[92dvh] sm:max-h-[90vh] rounded-2xl border ui-surface-panel shadow-[0_32px_80px_rgba(0,0,0,0.65)] flex flex-col overflow-hidden"
+        className="w-full max-w-xl max-h-[94dvh] sm:max-h-[90vh] rounded-t-2xl rounded-b-none sm:rounded-2xl border-t sm:border ui-surface-panel shadow-[0_32px_80px_rgba(0,0,0,0.65)] flex flex-col overflow-hidden"
       >
         <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b ui-surface-header flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -121,9 +128,9 @@ export function CreateShelfModal({ open, onClose, onCreate }: CreateShelfModalPr
                 Bookshelf Name *
               </label>
               <input
+                ref={nameInputRef}
                 type="text"
                 required
-                autoFocus
                 data-testid="new-shelf-name-input"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -158,7 +165,7 @@ export function CreateShelfModal({ open, onClose, onCreate }: CreateShelfModalPr
                 key={chip}
                 type="button"
                 onClick={() => setTag(chip)}
-                className={`px-2.5 py-0.5 rounded-full text-[11px] border transition cursor-pointer ${
+                className={`px-3 py-1.5 sm:px-2.5 sm:py-0.5 rounded-full text-xs sm:text-[11px] border transition cursor-pointer ${
                   tag === chip
                     ? 'bg-[#cfa458] text-[#1a1107] border-[#e5c27b] font-semibold'
                     : 'ui-surface-card ui-text-secondary hover:border-[#cfa458]/55'
@@ -252,7 +259,7 @@ export function CreateShelfModal({ open, onClose, onCreate }: CreateShelfModalPr
                     key={n}
                     type="button"
                     onClick={() => setLevelCount(n)}
-                    className={`w-8 h-8 rounded-md text-xs font-medium border cursor-pointer ${
+                    className={`w-10 h-10 sm:w-8 sm:h-8 rounded-md text-xs font-medium border cursor-pointer ${
                       levelCount === n
                         ? 'bg-[#cfa458] text-[#1a1107] border-[#e2be79] font-semibold'
                         : 'ui-surface-card ui-text-secondary hover:border-[#cfa458]/55'

@@ -92,7 +92,7 @@ export function AuthScreen() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="librarian"
-                  className="w-full rounded-lg bg-[#120d09] border border-[#c9a15c]/25 pl-10 pr-3.5 py-2.5 text-base sm:text-sm text-[#f7eedf] placeholder:text-[#6d5c48] focus:outline-none focus:border-[#d8b168] focus:ring-1 focus:ring-[#d8b168]/60"
+                  className="w-full rounded-lg bg-[#120d09] border border-[#c9a15c]/25 pl-10 pr-3.5 py-2.5 text-base sm:text-sm text-[#f7eedf] placeholder:text-[#968168] focus:outline-none focus:border-[#d8b168] focus:ring-1 focus:ring-[#d8b168]/60"
                 />
               </div>
             </div>
@@ -116,7 +116,7 @@ export function AuthScreen() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter password"
-                  className="w-full rounded-lg bg-[#120d09] border border-[#c9a15c]/25 pl-10 pr-3.5 py-2.5 text-base sm:text-sm text-[#f7eedf] placeholder:text-[#6d5c48] focus:outline-none focus:border-[#d8b168] focus:ring-1 focus:ring-[#d8b168]/60"
+                  className="w-full rounded-lg bg-[#120d09] border border-[#c9a15c]/25 pl-10 pr-3.5 py-2.5 text-base sm:text-sm text-[#f7eedf] placeholder:text-[#968168] focus:outline-none focus:border-[#d8b168] focus:ring-1 focus:ring-[#d8b168]/60"
                 />
               </div>
             </div>
@@ -124,7 +124,7 @@ export function AuthScreen() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full flex items-center justify-center gap-2 rounded-lg bg-gradient-to-b from-[#cfa458] to-[#a77a32] hover:from-[#dbb268] hover:to-[#b5873c] active:translate-y-px disabled:opacity-60 text-[#1b1208] font-semibold text-sm py-2.5 px-4 shadow-[0_6px_18px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,244,214,0.5)] transition cursor-pointer"
+              className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-lg bg-gradient-to-b from-[#cfa458] to-[#a77a32] hover:from-[#dbb268] hover:to-[#b5873c] active:translate-y-px disabled:opacity-60 text-[#1b1208] font-semibold text-sm py-3 sm:py-2.5 px-4 shadow-[0_6px_18px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,244,214,0.5)] transition cursor-pointer"
             >
               <BookOpen className="w-4 h-4" />
               {submitting ? 'Opening your study...' : 'Enter My Library'}
@@ -132,7 +132,7 @@ export function AuthScreen() {
           </form>
         </div>
 
-        <p className="text-center text-xs text-[#826f5a] mt-5">
+        <p className="text-center text-xs text-[#a69279] mt-5">
           Real physical book proportions &middot; AI shelf photo scanner &middot; Private collection
         </p>
       </div>

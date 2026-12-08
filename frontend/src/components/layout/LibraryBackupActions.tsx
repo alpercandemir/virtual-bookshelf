@@ -3,7 +3,7 @@ import { Download, Upload } from 'lucide-react';
 import { api } from '../../api/client';
 import { downloadFile } from '../../utils/downloadFile';
 
-const menuItemClass = 'w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-xs ui-text-secondary hover:bg-[#cfa458]/15 cursor-pointer disabled:opacity-50';
+const menuItemClass = 'w-full flex items-center gap-2.5 px-3.5 py-3 sm:py-2 text-left text-sm sm:text-xs ui-text-secondary hover:bg-[#cfa458]/15 cursor-pointer disabled:opacity-50';
 
 export function LibraryBackupActions({
   onRestore,
@@ -51,11 +51,11 @@ export function LibraryBackupActions({
   return (
     <>
       <button type="button" role="menuitem" disabled={Boolean(pending)} onClick={downloadBackup} className={menuItemClass}>
-        <Download className="w-3.5 h-3.5" />
+        <Download className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
         {pending === 'download' ? 'Preparing backup…' : 'Download library backup'}
       </button>
       <button type="button" role="menuitem" disabled={Boolean(pending)} onClick={() => input.current?.click()} className={menuItemClass}>
-        <Upload className="w-3.5 h-3.5" />
+        <Upload className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
         {pending === 'restore' ? 'Restoring shelves…' : 'Restore shelves as copies'}
       </button>
       <input ref={input} type="file" accept=".json,application/json" onChange={restoreBackup} hidden />

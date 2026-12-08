@@ -152,6 +152,7 @@ export function ShelfPhotoScanner({
   onSavingChange,
 }: ShelfPhotoScannerProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
 
   const [statusLoading, setStatusLoading] = useState(true);
   const [scanEnabled, setScanEnabled] = useState(true);
@@ -282,6 +283,7 @@ export function ShelfPhotoScanner({
     setReviewItems([]);
     setScanError(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
+    if (cameraInputRef.current) cameraInputRef.current.value = '';
   };
 
   const updateItem = (
@@ -510,12 +512,21 @@ export function ShelfPhotoScanner({
   // Step 1 & 2: Upload / Preview / Analyzing
   if (!scanResult) {
     return (
-      <div className="flex-1 overflow-y-auto library-scroll p-4 sm:p-6 space-y-4">
+      <div className="flex-1 overflow-y-auto library-scroll p-4 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4">
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/*"
           data-testid="shelf-photo-input"
+          className="hidden"
+          onChange={(e) => handleSelectFile(e.target.files?.[0])}
+        />
+        <input
+          ref={cameraInputRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          data-testid="shelf-photo-camera-input"
           className="hidden"
           onChange={(e) => handleSelectFile(e.target.files?.[0])}
         />
@@ -573,9 +584,29 @@ export function ShelfPhotoScanner({
               , match editions in the catalog, and let you review before shelving.
             </p>
 
-            <div className="mt-5 inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-[#cfa458] to-[#a77a32] text-[#1a1107] font-semibold text-xs px-4 py-2 shadow">
-              <Upload className="w-3.5 h-3.5" />
-              Choose Shelf Photo
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  cameraInputRef.current?.click();
+                }}
+                className="sm:hidden inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-[#cfa458] to-[#a77a32] text-[#1a1107] font-semibold text-xs px-4 py-2.5 shadow cursor-pointer"
+              >
+                <Camera className="w-4 h-4" />
+                Take Photo
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  fileInputRef.current?.click();
+                }}
+                className="inline-flex items-center gap-2 rounded-lg border sm:border-0 ui-surface-input sm:bg-gradient-to-b sm:from-[#cfa458] sm:to-[#a77a32] ui-text-primary sm:text-[#1a1107] font-semibold text-xs px-4 py-2.5 sm:py-2 shadow cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                Choose Shelf Photo
+              </button>
             </div>
 
             <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] ui-text-muted max-w-lg mx-auto text-left">
@@ -731,7 +762,7 @@ export function ShelfPhotoScanner({
                 <button
                   type="button"
                   onClick={() => toggleAll(true)}
-                  className="text-[11px] text-[#c89d54] hover:underline cursor-pointer"
+                  className="py-1.5 px-1 sm:py-0 sm:px-0 text-xs sm:text-[11px] text-[#c89d54] hover:underline cursor-pointer"
                 >
                   Select all
                 </button>
@@ -739,7 +770,7 @@ export function ShelfPhotoScanner({
                 <button
                   type="button"
                   onClick={() => toggleAll(false)}
-                  className="text-[11px] ui-text-muted hover:ui-text-primary cursor-pointer"
+                  className="py-1.5 px-1 sm:py-0 sm:px-0 text-xs sm:text-[11px] ui-text-muted hover:ui-text-primary cursor-pointer"
                 >
                   Clear
                 </button>
@@ -849,14 +880,14 @@ export function ShelfPhotoScanner({
                             selected: !prev.selected,
                           }))
                         }
-                        className="mt-1 shrink-0 text-[#c89d54] cursor-pointer disabled:cursor-default"
+                        className="p-2 -m-1.5 mt-0 shrink-0 text-[#c89d54] cursor-pointer disabled:cursor-default"
                       >
                         {item.shelved ? (
-                          <Check className="w-4 h-4 text-emerald-500" />
+                          <Check className="w-5 h-5 sm:w-4 sm:h-4 text-emerald-500" />
                         ) : item.selected ? (
-                          <CheckSquare className="w-4 h-4" />
+                          <CheckSquare className="w-5 h-5 sm:w-4 sm:h-4" />
                         ) : (
-                          <Square className="w-4 h-4 ui-text-muted" />
+                          <Square className="w-5 h-5 sm:w-4 sm:h-4 ui-text-muted" />
                         )}
                       </button>
 
@@ -929,7 +960,7 @@ export function ShelfPhotoScanner({
                                   selectedMatchIndex: Number(e.target.value),
                                 }))
                               }
-                              className="flex-1 min-w-[160px] h-7 rounded ui-surface-input border px-2 text-[11px] truncate"
+                              className="flex-1 min-w-[160px] h-10 sm:h-7 rounded ui-surface-input border px-2 text-base sm:text-[11px] truncate"
                             >
                               {candidate.matches.map((m, idx) => (
                                 <option key={`${m.providerBookId}-${idx}`} value={idx}>
@@ -953,7 +984,7 @@ export function ShelfPhotoScanner({
                                   editingQuery: !prev.editingQuery,
                                 }))
                               }
-                              className="inline-flex items-center gap-1 rounded-md border ui-surface-input px-2 py-1 text-[11px] ui-text-secondary hover:ui-text-primary transition cursor-pointer shrink-0"
+                              className="inline-flex items-center gap-1 rounded-md border ui-surface-input px-2.5 py-2 sm:px-2 sm:py-1 text-xs sm:text-[11px] ui-text-secondary hover:ui-text-primary transition cursor-pointer shrink-0"
                             >
                               <Edit3 className="w-3 h-3" />
                               {item.editingQuery ? 'Close' : 'Fix / Re-search'}
@@ -974,7 +1005,7 @@ export function ShelfPhotoScanner({
                                 }))
                               }
                               placeholder="Book title"
-                              className="flex-1 rounded ui-surface-input border px-2.5 py-1 text-xs"
+                              className="flex-1 rounded ui-surface-input border px-2.5 py-2 sm:py-1 text-base sm:text-xs"
                             />
                             <input
                               type="text"
@@ -986,13 +1017,13 @@ export function ShelfPhotoScanner({
                                 }))
                               }
                               placeholder="Author (optional)"
-                              className="sm:w-40 rounded ui-surface-input border px-2.5 py-1 text-xs"
+                              className="sm:w-40 rounded ui-surface-input border px-2.5 py-2 sm:py-1 text-base sm:text-xs"
                             />
                             <button
                               type="button"
                               disabled={item.searching || !item.editedTitle.trim()}
                               onClick={() => handleReSearchItem(item)}
-                              className="inline-flex items-center justify-center gap-1 rounded bg-[#cfa458] text-[#1a1107] font-semibold text-xs px-3 py-1 cursor-pointer disabled:opacity-50 shrink-0"
+                              className="inline-flex items-center justify-center gap-1 rounded bg-[#cfa458] text-[#1a1107] font-semibold text-xs px-3 py-2 sm:py-1 cursor-pointer disabled:opacity-50 shrink-0"
                             >
                               {item.searching ? (
                                 <Loader2 className="w-3 h-3 animate-spin" />
@@ -1015,7 +1046,7 @@ export function ShelfPhotoScanner({
 
       {/* Sticky Footer Action Bar */}
       {reviewItems.length > 0 && (
-        <div className="px-4 sm:px-6 py-3 border-t ui-surface-header flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t ui-surface-header flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs ui-text-secondary" aria-live="polite">
             {shelvingProgress
               ? `Shelving ${shelvingProgress.current} of ${shelvingProgress.total}…`
