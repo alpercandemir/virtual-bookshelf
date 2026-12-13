@@ -147,19 +147,6 @@ export function TopToolbar({
 
           {viewMode === 'single' ? (
             <>
-              {/* Hero Quick-Scan Shelf Photo Trigger */}
-              <button
-                type="button"
-                onClick={() => onOpenSearch('scan')}
-                data-testid="quick-scan-shelf-btn"
-                title="Scan a real bookshelf photo with AI"
-                aria-label="Scan shelf photo"
-                className={`inline-flex items-center justify-center gap-1.5 rounded-full border text-xs w-10 h-10 sm:w-auto sm:h-9 sm:px-3 transition cursor-pointer whitespace-nowrap shrink-0 ${pillBtnClass}`}
-              >
-                <Camera className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#c49849] shrink-0" />
-                <span className="hidden lg:inline">Scan</span>
-              </button>
-
               <button
                 type="button"
                 onClick={() => onOpenSearch('search')}
