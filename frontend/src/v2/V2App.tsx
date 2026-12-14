@@ -259,6 +259,9 @@ function SignIn({ onLogin }: { onLogin: (u: string, p: string) => Promise<void> 
           </button>
           {error && <p className="v2-error">{error}</p>}
         </form>
+        <p>
+          <a className="rubric underline underline-offset-4" href="/">Back to the classic edition</a>
+        </p>
       </div>
     </main>
   );
@@ -473,7 +476,7 @@ function Library({ user, lamp, onToggleLamp }: { user: UserDto; lamp: Lamp; onTo
   return (
     <>
       <header className="v2-rh" data-scrolled={scrolled}>
-        <div className="v2-rh-left sc">
+        <div className="v2-rh-left sc v2-hide-xs">
           <button type="button" onClick={() => setOverlay('contents')}>
             The Library<span className="v2-hide-sm"> of {user.username}</span>
           </button>
@@ -496,7 +499,7 @@ function Library({ user, lamp, onToggleLamp }: { user: UserDto; lamp: Lamp; onTo
           >
             {lamp === 'day' ? 'Night' : 'Day'}
           </button>
-          <a className="v2-rh-link v2-hide-sm" href="/">
+          <a className="v2-rh-link" href="/">
             Classic edition
           </a>
         </nav>

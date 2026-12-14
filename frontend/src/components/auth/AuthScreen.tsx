@@ -132,7 +132,15 @@ export function AuthScreen() {
           </form>
         </div>
 
-        <p className="text-center text-xs text-[#a69279] mt-5">
+        <div className="mt-4 text-center">
+          <a
+            href="/v2"
+            className="inline-block py-2 text-sm text-[#e3bf76] underline underline-offset-4 hover:text-[#f4dca8]"
+          >
+            Preview the V2 design
+          </a>
+        </div>
+        <p className="text-center text-xs text-[#a69279] mt-2">
           Real physical book proportions &middot; AI shelf photo scanner &middot; Private collection
         </p>
       </div>
