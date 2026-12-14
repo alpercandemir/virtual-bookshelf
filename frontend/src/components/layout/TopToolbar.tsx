@@ -71,7 +71,7 @@ export function TopToolbar({
     >
       <div className="max-w-6xl mx-auto px-3.5 sm:px-6 pt-[max(0.875rem,env(safe-area-inset-top))] sm:pt-5 pb-2 flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Museum Wall Placard Typography (No heavy icon box or SaaS bar) */}
-        <div className="min-w-0">
+        <div className="@container min-w-0 flex-1">
           <div className="flex items-center gap-2 min-w-0">
             <h1 className="font-display text-xl sm:text-3xl font-semibold truncate leading-tight tracking-wide">
               {viewMode === 'overview' ? 'All Bookshelves' : bookshelf.name}
@@ -90,13 +90,28 @@ export function TopToolbar({
             )}
           </div>
           <p
-            className={`text-[11px] leading-none mt-1 tracking-wide truncate ${
+            className={`flex flex-wrap items-center gap-2 text-[11px] leading-none mt-1 tracking-wide ${
               isLightRoom ? 'text-[#6c5d4c]' : 'text-[#a38e73]'
             }`}
           >
-            {viewMode === 'overview'
-              ? `${shelfCount} ${shelfCount === 1 ? 'bookshelf' : 'bookshelves'} in your gallery`
-              : `${totalBooks} ${totalBooks === 1 ? 'volume' : 'volumes'} · ${bookshelf.visualTheme.replace('-', ' ')}`}
+            <span className="hidden truncate @min-[12rem]:inline">
+              {viewMode === 'overview'
+                ? `${shelfCount} ${shelfCount === 1 ? 'bookshelf' : 'bookshelves'} in your gallery`
+                : `${totalBooks} ${totalBooks === 1 ? 'volume' : 'volumes'} · ${bookshelf.visualTheme.replace('-', ' ')}`}
+            </span>
+            <span className="truncate @min-[12rem]:hidden">
+              {viewMode === 'overview'
+                ? `${shelfCount} ${shelfCount === 1 ? 'shelf' : 'shelves'}`
+                : `${totalBooks} ${totalBooks === 1 ? 'book' : 'books'}`}
+            </span>
+            <a
+              href={viewMode === 'single' ? `/v2?shelf=${encodeURIComponent(bookshelf.id)}` : '/v2'}
+              className={`shrink-0 -my-2 py-2 font-medium underline underline-offset-2 hover:decoration-2 ${
+                isLightRoom ? 'text-[#4b3822]' : 'text-[#e6c786]'
+              }`}
+            >
+              V2 preview
+            </a>
           </p>
         </div>
 

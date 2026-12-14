@@ -1834,6 +1834,17 @@ body.v2-body {
     font-size: 17px;
   }
 
+  .v2-rh {
+    grid-template-columns: 1fr;
+  }
+
+  .v2-rh-right {
+    justify-self: stretch;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: clamp(14px, 4vw, 15px);
+  }
+
   .v2-hide-xs {
     display: none !important;
   }
