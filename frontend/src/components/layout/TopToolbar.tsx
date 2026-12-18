@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  BookOpen,
   Camera,
   Command,
   LayoutGrid,
@@ -10,8 +11,6 @@ import {
   Share2,
   Shield,
   SlidersHorizontal,
-  Sparkles,
-  Tag,
   User,
 } from 'lucide-react';
 import type { BookshelfDto, UserDto } from '@bookshelf/shared';
@@ -34,6 +33,8 @@ interface TopToolbarProps {
   onToast: (message: string, tone?: 'info' | 'success' | 'error') => void;
   onShareShelf: () => void;
   onSeedSamples: () => void;
+  honeypotHidden?: boolean;
+  onShowHoneypot?: () => void;
   onOpenAdminPanel?: () => void;
   onLogout: () => void;
 }
@@ -54,43 +55,54 @@ export function TopToolbar({
   onToast,
   onShareShelf,
   onSeedSamples,
+  honeypotHidden = false,
+  onShowHoneypot,
   onOpenAdminPanel,
   onLogout,
 }: TopToolbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const pillBtnClass = isLightRoom
-    ? 'border-[#cbbfa9]/70 bg-white/55 hover:bg-white/90 hover:border-[#a78652] text-[#2a2219] backdrop-blur-md shadow-[0_2px_10px_rgba(44,32,18,0.06)]'
-    : 'border-[#c9a15c]/20 bg-[#1a120d]/55 hover:bg-[#281c14]/85 hover:border-[#dfb86d]/45 text-[#ead9bf] backdrop-blur-md shadow-[0_2px_12px_rgba(0,0,0,0.28)]';
+  const motionClass =
+    'transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c88a2b]/70';
+
+  const chromeBtnClass = isLightRoom
+    ? `border-[#241d16]/12 bg-[#faf7f1]/80 hover:bg-white hover:border-[#241d16]/22 text-[#241d16] shadow-[0_1px_2px_rgba(36,29,22,0.06)] ${motionClass}`
+    : `border-[#efe6d8]/12 bg-[#1c1611]/80 hover:bg-[#271f18] hover:border-[#efe6d8]/22 text-[#efe6d8] ${motionClass}`;
+
+  const primaryBtnClass = `bg-[#c88a2b] hover:bg-[#d49635] text-[#1a1107] font-medium shadow-[inset_0_1px_0_rgba(255,247,224,0.32)] ${motionClass}`;
+
+  const iconToneClass = isLightRoom ? 'text-[#6c5d4c]' : 'text-[#a38e73]';
+
+  const menuItemClass =
+    'w-full flex items-center gap-2.5 px-3 py-2.5 sm:py-2 text-left text-sm sm:text-xs ui-text-secondary hover:bg-[#c88a2b]/12 transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer';
 
   return (
     <header
-      className={`relative z-30 transition-colors duration-300 ${
+      className={`relative z-30 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         isLightRoom ? 'text-[#231d17]' : 'text-[#f6ead7]'
       }`}
     >
-      <div className="max-w-6xl mx-auto px-3.5 sm:px-6 pt-[max(0.875rem,env(safe-area-inset-top))] sm:pt-5 pb-2 flex items-center justify-between gap-2 sm:gap-4">
-        {/* Left: Museum Wall Placard Typography (No heavy icon box or SaaS bar) */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-[max(1rem,env(safe-area-inset-top))] sm:pt-6 pb-2 flex items-center justify-between gap-2 sm:gap-4">
+        {/* Left: Quiet Gallery Wall Placard Typography */}
         <div className="@container min-w-0 flex-1">
-          <div className="flex items-center gap-2 min-w-0">
-            <h1 className="font-display text-xl sm:text-3xl font-semibold truncate leading-tight tracking-wide">
-              {viewMode === 'overview' ? 'All Bookshelves' : bookshelf.name}
+          <div className="flex items-baseline gap-2 min-w-0">
+            <h1 className="font-display text-2xl sm:text-3xl font-medium truncate leading-tight">
+              {viewMode === 'overview' ? 'All bookshelves' : bookshelf.name}
             </h1>
             {viewMode === 'single' && bookshelf.tag && (
               <span
-                className={`hidden sm:inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium tracking-wider uppercase shrink-0 ${
+                className={`hidden sm:inline-flex items-center rounded-md px-2 py-0.5 text-xs font-normal shrink-0 tabular-nums ${
                   isLightRoom
-                    ? 'bg-[#e6dac6]/85 text-[#4b3822]'
-                    : 'bg-[#cfa458]/15 border border-[#cfa458]/30 text-[#e6c786]'
+                    ? 'bg-[#241d16]/[0.06] text-[#5c4f40]'
+                    : 'bg-[#efe6d8]/[0.08] text-[#cbb698]'
                 }`}
               >
-                <Tag className="w-2.5 h-2.5" />
                 {bookshelf.tag}
               </span>
             )}
           </div>
           <p
-            className={`flex flex-wrap items-center gap-2 text-[11px] leading-none mt-1 tracking-wide ${
+            className={`flex flex-wrap items-center gap-2 text-xs leading-5 mt-1 tabular-nums ${
               isLightRoom ? 'text-[#6c5d4c]' : 'text-[#a38e73]'
             }`}
           >
@@ -106,8 +118,10 @@ export function TopToolbar({
             </span>
             <a
               href={viewMode === 'single' ? `/v2?shelf=${encodeURIComponent(bookshelf.id)}` : '/v2'}
-              className={`shrink-0 -my-2 py-2 font-medium underline underline-offset-2 hover:decoration-2 ${
-                isLightRoom ? 'text-[#4b3822]' : 'text-[#e6c786]'
+              className={`shrink-0 -my-2 py-2 font-medium underline underline-offset-4 transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                isLightRoom
+                  ? 'text-[#5b4628] hover:text-[#231d17]'
+                  : 'text-[#dfb86d] hover:text-[#f6ead7]'
               }`}
             >
               V2 preview
@@ -115,8 +129,8 @@ export function TopToolbar({
           </p>
         </div>
 
-        {/* Right: Quiet Floating Gallery Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Right: Quiet Gallery Controls */}
+        <div className="flex items-center gap-2 shrink-0">
           {/* Global Find in Library (⌘K) */}
           <button
             type="button"
@@ -124,12 +138,12 @@ export function TopToolbar({
             data-testid="open-library-find-btn"
             title="Find a book in your library (⌘K)"
             aria-label="Find in my library"
-            className={`inline-flex items-center justify-center gap-1.5 rounded-full border text-xs w-10 h-10 sm:w-auto sm:h-9 sm:px-3 transition cursor-pointer whitespace-nowrap shrink-0 ${pillBtnClass}`}
+            className={`inline-flex items-center justify-center gap-2 rounded-lg border text-xs font-medium w-10 h-10 sm:w-auto sm:h-9 sm:px-3 cursor-pointer whitespace-nowrap shrink-0 ${chromeBtnClass}`}
           >
-            <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#c49849] shrink-0" />
+            <Search className={`w-4 h-4 shrink-0 ${iconToneClass}`} strokeWidth={1.5} />
             <span className="hidden lg:inline">Find</span>
-            <kbd className="hidden md:inline-flex items-center gap-0.5 rounded border border-current/20 px-1 py-0.2 text-[10px] opacity-65 font-mono">
-              <Command className="w-2.5 h-2.5" />K
+            <kbd className="hidden md:inline-flex items-center gap-0.5 rounded border border-current/15 px-1.5 py-0.5 text-[11px] leading-none opacity-65 font-mono tabular-nums">
+              <Command className="w-2.5 h-2.5" strokeWidth={1.5} />K
             </kbd>
           </button>
 
@@ -140,23 +154,28 @@ export function TopToolbar({
             data-testid="toggle-all-shelves-btn"
             title={
               viewMode === 'overview'
-                ? 'Return to Single Shelf View'
-                : 'View All Shelves Together'
+                ? 'Return to single shelf view'
+                : 'View all shelves together'
             }
             aria-label={
               viewMode === 'overview'
                 ? 'Return to Single Shelf View'
                 : `All Shelves (${shelfCount})`
             }
-            className={`hidden sm:inline-flex items-center justify-center gap-1.5 rounded-full border text-xs h-9 w-9 sm:w-auto sm:px-3.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`hidden sm:inline-flex items-center justify-center gap-2 rounded-lg border text-xs font-medium h-9 w-9 sm:w-auto sm:px-3 cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
               viewMode === 'overview'
-                ? 'bg-[#cfa458] border-[#e2be79] text-[#1a1107] font-semibold shadow'
-                : pillBtnClass
+                ? isLightRoom
+                  ? `bg-[#241d16] border-[#241d16] text-[#faf5ec] ${motionClass}`
+                  : `bg-[#efe6d8] border-[#efe6d8] text-[#1a130e] ${motionClass}`
+                : chromeBtnClass
             }`}
           >
-            <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+            <LayoutGrid
+              className={`w-4 h-4 shrink-0 ${viewMode === 'overview' ? '' : iconToneClass}`}
+              strokeWidth={1.5}
+            />
             <span className="hidden md:inline">
-              {viewMode === 'overview' ? 'Single Shelf' : `All Shelves (${shelfCount})`}
+              {viewMode === 'overview' ? 'Single shelf' : `All shelves (${shelfCount})`}
             </span>
           </button>
 
@@ -166,11 +185,11 @@ export function TopToolbar({
                 type="button"
                 onClick={() => onOpenSearch('search')}
                 data-testid="open-search-btn"
-                className="inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-full bg-gradient-to-b from-[#d4aa5e] to-[#ab7e35] hover:from-[#dfb76c] hover:to-[#b8893e] text-[#1a1107] font-semibold text-xs h-10 sm:h-9 px-3.5 sm:px-4 shadow-[0_4px_16px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,244,214,0.48)] transition cursor-pointer whitespace-nowrap shrink-0"
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg text-xs h-10 sm:h-9 px-3 sm:px-4 cursor-pointer whitespace-nowrap shrink-0 ${primaryBtnClass}`}
               >
-                <Plus className="w-4 h-4 shrink-0" />
+                <Plus className="w-4 h-4 shrink-0" strokeWidth={1.75} />
                 <span className="sm:hidden">Add</span>
-                <span className="hidden sm:inline">Add Book</span>
+                <span className="hidden sm:inline">Add book</span>
               </button>
 
               <button
@@ -178,9 +197,9 @@ export function TopToolbar({
                 aria-label="Share shelf"
                 title="Share shelf"
                 onClick={onShareShelf}
-                className={`hidden sm:inline-flex items-center justify-center rounded-full border w-9 h-9 shrink-0 transition cursor-pointer ${pillBtnClass}`}
+                className={`hidden sm:inline-flex items-center justify-center rounded-lg border w-9 h-9 shrink-0 cursor-pointer ${chromeBtnClass}`}
               >
-                <Share2 className="w-3.5 h-3.5 text-[#c49849]" />
+                <Share2 className={`w-4 h-4 shrink-0 ${iconToneClass}`} strokeWidth={1.5} />
               </button>
 
               <button
@@ -188,9 +207,9 @@ export function TopToolbar({
                 onClick={onOpenCustomizer}
                 data-testid="open-customizer-btn"
                 aria-label="Customize bookshelf"
-                className={`hidden sm:inline-flex items-center justify-center gap-1.5 rounded-full border text-xs h-9 w-9 sm:w-auto sm:px-3.5 transition cursor-pointer whitespace-nowrap shrink-0 ${pillBtnClass}`}
+                className={`hidden sm:inline-flex items-center justify-center gap-2 rounded-lg border text-xs font-medium h-9 w-9 sm:w-auto sm:px-3 cursor-pointer whitespace-nowrap shrink-0 ${chromeBtnClass}`}
               >
-                <SlidersHorizontal className="w-3.5 h-3.5 text-[#c49849] shrink-0" />
+                <SlidersHorizontal className={`w-4 h-4 shrink-0 ${iconToneClass}`} strokeWidth={1.5} />
                 <span className="hidden sm:inline">Customize</span>
               </button>
             </>
@@ -198,11 +217,11 @@ export function TopToolbar({
             <button
               type="button"
               onClick={onOpenCreateShelf}
-              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-full bg-gradient-to-b from-[#d4aa5e] to-[#ab7e35] hover:from-[#dfb76c] hover:to-[#b8893e] text-[#1a1107] font-semibold text-xs h-10 sm:h-9 px-3.5 sm:px-4 shadow transition cursor-pointer whitespace-nowrap shrink-0"
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg text-xs h-10 sm:h-9 px-3 sm:px-4 cursor-pointer whitespace-nowrap shrink-0 ${primaryBtnClass}`}
             >
-              <Plus className="w-4 h-4 shrink-0" />
+              <Plus className="w-4 h-4 shrink-0" strokeWidth={1.75} />
               <span className="sm:hidden">New</span>
-              <span className="hidden sm:inline">New Shelf</span>
+              <span className="hidden sm:inline">New shelf</span>
             </button>
           )}
 
@@ -215,11 +234,11 @@ export function TopToolbar({
               aria-haspopup="menu"
               aria-label={`Account menu for ${user.username}`}
               data-testid="account-menu-btn"
-              className={`inline-flex items-center justify-center gap-1.5 rounded-full border w-10 h-10 sm:w-auto sm:h-9 sm:px-3 text-xs transition cursor-pointer ${pillBtnClass}`}
+              className={`inline-flex items-center justify-center gap-2 rounded-lg border w-10 h-10 sm:w-auto sm:h-9 sm:px-3 text-xs font-medium cursor-pointer ${chromeBtnClass}`}
             >
-              <User className="hidden sm:block w-3.5 h-3.5 text-[#c49849]" />
-              <MoreHorizontal className="sm:hidden w-5 h-5" />
-              <span className="hidden md:inline max-w-[92px] truncate">
+              <User className={`hidden sm:block w-4 h-4 shrink-0 ${iconToneClass}`} strokeWidth={1.5} />
+              <MoreHorizontal className="sm:hidden w-4 h-4 shrink-0" strokeWidth={1.5} />
+              <span className="hidden md:inline max-w-[96px] truncate">
                 {user.username}
               </span>
             </button>
@@ -232,25 +251,25 @@ export function TopToolbar({
                 />
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-56 rounded-xl border ui-surface-panel shadow-[0_18px_38px_rgba(0,0,0,0.45)] py-1.5 z-50"
+                  className="absolute right-0 mt-2 w-56 rounded-xl border ui-surface-panel shadow-[0_12px_28px_rgba(0,0,0,0.32)] py-1.5 z-50"
                 >
-                  <div className="px-3.5 py-2 border-b ui-surface-header">
-                    <p className="text-[11px] uppercase tracking-wider ui-text-muted">
+                  <div className="px-3 py-2 border-b ui-surface-header">
+                    <p className="text-xs ui-text-muted">
                       Signed in as
                     </p>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center justify-between gap-2 mt-0.5">
                       <p className="text-sm font-medium ui-text-primary truncate">
                         {user.username}
                       </p>
                       {user.isAdmin && (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-[#cfa458]/20 border border-[#cfa458]/35 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#dfb86d] shrink-0">
+                        <span className="text-xs ui-text-muted shrink-0">
                           Admin
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <div className="sm:hidden border-b ui-surface-header">
+                  <div className="sm:hidden border-b ui-surface-header py-1">
                     {[
                       {
                         label: viewMode === 'single' ? 'All shelves' : 'Return to bookshelf',
@@ -281,13 +300,13 @@ export function TopToolbar({
                         type="button"
                         key={label}
                         role="menuitem"
-                        className="w-full flex items-center gap-2 px-3.5 py-3 text-left text-sm ui-text-primary"
+                        className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left text-sm ui-text-primary hover:bg-[#c88a2b]/12 transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
                         onClick={() => {
                           setMenuOpen(false);
                           action();
                         }}
                       >
-                        <Icon size={16} />
+                        <Icon className="w-4 h-4 shrink-0 ui-text-muted" strokeWidth={1.5} />
                         {label}
                       </button>
                     ))}
@@ -300,10 +319,25 @@ export function TopToolbar({
                         setMenuOpen(false);
                         onSeedSamples();
                       }}
-                      className="w-full flex items-center gap-2.5 px-3.5 py-3 sm:py-2 text-left text-sm sm:text-xs ui-text-secondary hover:bg-[#cfa458]/15 cursor-pointer"
+                      className={menuItemClass}
                     >
-                      <Sparkles className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#c89d54]" />
-                      Stock Sample Classics
+                      <BookOpen className="w-4 h-4 shrink-0 ui-text-muted" strokeWidth={1.5} />
+                      Add classic editions
+                    </button>
+                  )}
+
+                  {honeypotHidden && onShowHoneypot && viewMode === 'single' && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onShowHoneypot();
+                      }}
+                      className={menuItemClass}
+                    >
+                      <Plus className="w-4 h-4 shrink-0 ui-text-muted" strokeWidth={1.5} />
+                      Show honeypot
                     </button>
                   )}
 
@@ -316,10 +350,10 @@ export function TopToolbar({
                         setMenuOpen(false);
                         onOpenAdminPanel();
                       }}
-                      className="w-full flex items-center gap-2.5 px-3.5 py-3 sm:py-2 text-left text-sm sm:text-xs ui-text-secondary hover:bg-[#cfa458]/15 cursor-pointer"
+                      className={menuItemClass}
                     >
-                      <Shield className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#c89d54]" />
-                      Admin Panel
+                      <Shield className="w-4 h-4 shrink-0 ui-text-muted" strokeWidth={1.5} />
+                      Admin panel
                     </button>
                   )}
 
@@ -332,10 +366,14 @@ export function TopToolbar({
                       setMenuOpen(false);
                       onLogout();
                     }}
-                    className="w-full flex items-center gap-2.5 px-3.5 py-3 sm:py-2 text-left text-sm sm:text-xs text-red-400 hover:bg-red-500/10 cursor-pointer"
+                    className={`w-full flex items-center gap-2.5 px-3 py-2.5 sm:py-2 text-left text-sm sm:text-xs transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
+                      isLightRoom
+                        ? 'text-[#dc2626] hover:bg-[#dc2626]/10'
+                        : 'text-[#e5484d] hover:bg-[#e5484d]/10'
+                    }`}
                   >
-                    <LogOut className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-                    Sign Out
+                    <LogOut className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                    Sign out
                   </button>
                 </div>
               </>

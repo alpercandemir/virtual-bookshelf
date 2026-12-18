@@ -36,6 +36,7 @@ import {
   X,
 } from 'lucide-react';
 import { BookVisual, type ShelfSpotlightMode } from './Book';
+import { HoneypotAccent } from './HoneypotAccent';
 import { ShelfCompartment } from './ShelfCompartment';
 
 export interface BookshelfProps {
@@ -59,6 +60,8 @@ export interface BookshelfProps {
   locateRequest?: { bookId: string } | null;
   onLocated?: () => void;
   forExport?: boolean;
+  showHoneypot?: boolean;
+  onDismissHoneypot?: () => void;
 }
 
 interface ShelfLevelGroup {
@@ -124,6 +127,8 @@ export function Bookshelf({
   locateRequest,
   onLocated,
   forExport = false,
+  showHoneypot = true,
+  onDismissHoneypot,
 }: BookshelfProps) {
   const [activeBook, setActiveBook] = React.useState<ShelfBookDto | null>(null);
   const [draftCompartments, setDraftCompartments] = React.useState<
@@ -465,7 +470,7 @@ export function Bookshelf({
           if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
           navigate(dx < 0 ? 1 : -1);
         }}
-        className="bookshelf-stage w-full px-1 sm:px-6 pt-2 sm:pt-4 pb-6 sm:pb-10"
+        className="bookshelf-stage w-full px-1 sm:px-6 pt-0 sm:pt-2 pb-6 sm:pb-8"
       >
         {!forExport && currentComp && (
           <nav className="compartment-nav sm:hidden" aria-label="Bookcase map">
@@ -524,7 +529,7 @@ export function Bookshelf({
         )}
 
         {/* Horizontally scrollable viewport wrapper on narrow screens to keep book spines readable */}
-        <div className="library-scroll overflow-x-auto pb-4 sm:pb-5 pt-4 sm:pt-6">
+        <div className="library-scroll overflow-x-auto pb-8 sm:pb-10 pt-14 sm:pt-20">
           <div className="relative mx-auto w-full max-w-[1040px] sm:min-w-[720px] px-3 sm:px-6">
             {/* Warm Overhead Brass Gallery Lamp & Sconce Glow */}
             {showSconce && (
@@ -544,6 +549,16 @@ export function Bookshelf({
               data-spotlight-active={spotlight !== 'all' ? 'true' : undefined}
               data-testid="bookshelf-cabinet"
             >
+              {/* Signature Glazed Stoneware Honeypot perched on the upper-left corner */}
+              {showHoneypot && (
+                <HoneypotAccent
+                  shelfId={bookshelf.id}
+                  cabinetStyle={cabinetStyle}
+                  forExport={forExport}
+                  onDismiss={onDismissHoneypot}
+                />
+              )}
+
               {/* Stepped Antique Crown Cornice */}
               <div className="bookshelf-crown" aria-hidden="true">
                 <div className="bookshelf-crown-cap" />
@@ -672,10 +687,10 @@ export function Bookshelf({
           aria-label={`Quick actions for ${contextMenu.book.book.title}`}
           style={{ left: contextMenu.x, top: contextMenu.y }}
           onClick={(e) => e.stopPropagation()}
-          className="fixed z-50 w-56 rounded-xl border ui-surface-panel shadow-[0_22px_48px_rgba(0,0,0,0.55)] p-1.5 text-xs"
+          className="fixed z-50 w-56 rounded-xl border ui-surface-panel shadow-[0_14px_32px_rgba(0,0,0,0.42)] p-2 text-xs"
         >
-          <div className="px-2.5 py-1.5 border-b ui-surface-header mb-1">
-            <p className="font-display text-sm font-semibold ui-text-primary truncate">
+          <div className="px-2 py-1.5 border-b ui-surface-header mb-1">
+            <p className="font-display text-sm font-medium ui-text-primary truncate">
               {contextMenu.book.book.title}
             </p>
           </div>
@@ -683,16 +698,16 @@ export function Bookshelf({
             type="button"
             role="menuitem"
             onClick={() => inspect(contextMenu.book)}
-            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg ui-text-primary hover:bg-[#cfa458]/15 cursor-pointer"
+            className="w-full flex items-center gap-2 px-2 py-2 rounded-lg ui-text-primary hover:bg-[#c88a2b]/12 transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
           >
-            <BookOpen className="w-3.5 h-3.5 text-[#c89d54]" />
-            Inspect Book
+            <BookOpen className="w-4 h-4 shrink-0 ui-text-muted" strokeWidth={1.5} />
+            Inspect book
           </button>
 
-          <p className="px-2.5 pt-2 pb-1 text-[10px] uppercase tracking-wider ui-text-muted">
-            Reading Status
+          <p className="px-2 pt-2 pb-1 text-xs ui-text-muted">
+            Reading status
           </p>
-          <div className="grid grid-cols-3 gap-1 px-1 pb-1">
+          <div className="grid grid-cols-3 gap-1 pb-1">
             {(
               [
                 { id: 'unread', label: 'Unread', Icon: Circle },
@@ -712,29 +727,29 @@ export function Bookshelf({
                     });
                     setContextMenu(null);
                   }}
-                  className={`flex flex-col items-center gap-0.5 rounded-lg py-1.5 px-1 border transition cursor-pointer ${
+                  className={`flex flex-col items-center gap-1 rounded-lg py-1.5 px-1 border transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
                     active
-                      ? 'bg-[#cfa458]/20 border-[#cfa458] ui-text-primary font-semibold'
-                      : 'border-transparent ui-text-secondary hover:bg-[#cfa458]/10'
+                      ? 'bg-[#c88a2b]/18 border-[#c88a2b]/70 ui-text-primary font-medium'
+                      : 'border-transparent ui-text-secondary hover:bg-[#c88a2b]/10'
                   }`}
                 >
-                  <Icon className="w-3 h-3" />
-                  <span className="text-[10px]">{stLabel}</span>
+                  <Icon className="w-3.5 h-3.5 opacity-80" strokeWidth={1.5} />
+                  <span className="text-[11px]">{stLabel}</span>
                 </button>
               );
             })}
           </div>
 
-          <p className="px-2.5 pt-1.5 pb-1 text-[10px] uppercase tracking-wider ui-text-muted">
-            Shelf Pose
+          <p className="px-2 pt-2 pb-1 text-xs ui-text-muted">
+            Shelf pose
           </p>
-          <div className="grid grid-cols-2 gap-1 px-1 pb-1">
+          <div className="grid grid-cols-2 gap-1">
             {(
               [
                 { id: 'vertical', label: 'Upright' },
-                { id: 'face-out', label: 'Face Out', Icon: Eye },
-                { id: 'stacked', label: 'Stack Flat', Icon: Layers },
-                { id: 'leaning-left', label: 'Lean Left' },
+                { id: 'face-out', label: 'Face out', Icon: Eye },
+                { id: 'stacked', label: 'Stack flat', Icon: Layers },
+                { id: 'leaning-left', label: 'Lean left' },
               ] as Array<{
                 id: BookOrientation;
                 label: string;
@@ -750,13 +765,13 @@ export function Bookshelf({
                     void onQuickUpdateBook(contextMenu.book.id, { orientation: id });
                     setContextMenu(null);
                   }}
-                  className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 px-2 border transition cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 px-2 border transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
                     active
-                      ? 'bg-[#cfa458]/20 border-[#cfa458] ui-text-primary font-semibold'
-                      : 'border-transparent ui-text-secondary hover:bg-[#cfa458]/10'
+                      ? 'bg-[#c88a2b]/18 border-[#c88a2b]/70 ui-text-primary font-medium'
+                      : 'border-transparent ui-text-secondary hover:bg-[#c88a2b]/10'
                   }`}
                 >
-                  {Icon && <Icon className="w-3 h-3" />}
+                  {Icon && <Icon className="w-3.5 h-3.5 opacity-80" strokeWidth={1.5} />}
                   <span>{poseLabel}</span>
                 </button>
               );

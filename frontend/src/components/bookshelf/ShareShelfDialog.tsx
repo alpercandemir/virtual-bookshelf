@@ -6,9 +6,11 @@ import { Bookshelf } from './Bookshelf';
 
 export function ShareShelfDialog({
   shelf,
+  showHoneypot = true,
   onClose,
 }: {
   shelf: BookshelfDto;
+  showHoneypot?: boolean;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -108,7 +110,7 @@ export function ShareShelfDialog({
               data-room-mode={room.mode}
             >
               <h3 className="px-8 text-center font-display text-3xl font-semibold">{shelf.name}</h3>
-              <Bookshelf forExport bookshelf={shelf} onSelectBook={() => undefined} />
+              <Bookshelf forExport showHoneypot={showHoneypot} bookshelf={shelf} onSelectBook={() => undefined} />
             </div>
           </div>
           {captureFailed ? (
