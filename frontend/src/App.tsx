@@ -1,16 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bookmark,
+  BookOpen,
   Camera,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Loader2,
   Plus,
-  Sparkles,
   Star,
   StickyNote,
-  Tag,
 } from 'lucide-react';
 import {
   getRoomThemeMeta,
@@ -84,6 +83,7 @@ function LibraryWorkspace() {
   const [sharingShelf, setSharingShelf] = useState<BookshelfDto | null>(null);
   const [libraryFindOpen, setLibraryFindOpen] = useState(false);
   const [spotlight, setSpotlight] = useState<ShelfSpotlightMode>('all');
+  const [honeypotVisible, setHoneypotVisible] = useState(true);
 
   // Reset spotlight when switching shelves
   useEffect(() => {
@@ -185,8 +185,8 @@ function LibraryWorkspace() {
   if (loading && !bookshelf) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-3 text-[#cbb698]">
-        <Loader2 className="w-8 h-8 animate-spin text-[#dfb86d]" />
-        <p className="font-display text-xl">Illuminating your library...</p>
+        <Loader2 className="w-6 h-6 animate-spin text-[#c88a2b]" strokeWidth={1.5} />
+        <p className="font-display text-xl">Opening your library</p>
       </div>
     );
   }
@@ -194,11 +194,11 @@ function LibraryWorkspace() {
   if (error && !bookshelf) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-4 text-center">
-        <p className="text-red-200 text-sm">{error}</p>
+        <p className="text-[#fca5a5] text-sm">{error}</p>
         <button
           type="button"
           onClick={refreshBookshelf}
-          className="rounded-lg bg-[#cfa458] text-[#1a1107] font-semibold text-sm px-4 py-2 cursor-pointer"
+          className="rounded-lg bg-[#c88a2b] hover:bg-[#d49635] text-[#1a1107] font-medium text-sm h-9 px-4 transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
         >
           Retry
         </button>
@@ -309,6 +309,8 @@ function LibraryWorkspace() {
         onLibraryRestore={refreshBookshelf}
         onToast={pushToast}
         onSeedSamples={() => seedSamples(bookshelf.id)}
+        honeypotHidden={!honeypotVisible}
+        onShowHoneypot={() => setHoneypotVisible(true)}
         onOpenAdminPanel={user.isAdmin ? () => setAdminPanelOpen(true) : undefined}
         onLogout={logout}
       />
@@ -334,7 +336,7 @@ function LibraryWorkspace() {
         <main className="flex-1 flex flex-col items-center justify-start">
           {/* Compact Multi-Shelf Switcher Bar (shown when user has > 1 shelf) */}
           {bookshelves.length > 1 && (
-            <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 pt-1 pb-1 flex items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap">
+            <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-2 pb-1 flex items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap">
               {bookshelves.map((s) => {
                 const active = s.id === bookshelf.id;
                 return (
@@ -342,30 +344,29 @@ function LibraryWorkspace() {
                     key={s.id}
                     type="button"
                     onClick={() => selectBookshelf(s.id, true)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 sm:px-3 sm:py-1 text-xs border transition cursor-pointer shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 h-9 sm:h-8 text-xs border transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c88a2b]/70 cursor-pointer shrink-0 ${
                       active
                         ? isLightRoom
-                          ? 'bg-[#2a2219] text-[#faf4e8] border-[#2a2219] font-medium shadow-sm'
-                          : 'bg-[#cfa458] text-[#1a1107] border-[#e5c27b] font-semibold shadow'
+                          ? 'bg-[#241d16] text-[#faf5ec] border-[#241d16] font-medium'
+                          : 'bg-[#efe6d8] text-[#1a130e] border-[#efe6d8] font-medium'
                         : isLightRoom
-                          ? 'bg-white/65 hover:bg-white text-[#4b3e30] border-[#d3c6b2]'
-                          : 'bg-[#1a130e]/70 hover:bg-[#281d15] text-[#cbb698] border-[#c9a15c]/22'
+                          ? 'bg-[#faf7f1]/80 hover:bg-white text-[#4b3e30] border-[#241d16]/12 hover:border-[#241d16]/22'
+                          : 'bg-[#1c1611]/75 hover:bg-[#271f18] text-[#cbb698] border-[#efe6d8]/12 hover:border-[#efe6d8]/22'
                     }`}
                   >
-                    <span className="max-w-[130px] truncate">{s.name}</span>
+                    <span className="max-w-[136px] truncate">{s.name}</span>
                     {s.tag && (
                       <span
-                        className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.2 text-[10px] ${
+                        className={`text-[11px] tabular-nums ${
                           active
                             ? isLightRoom
-                              ? 'bg-white/20 text-[#faf4e8]'
-                              : 'bg-black/20 text-[#1a1107]'
+                              ? 'text-[#faf5ec]/70'
+                              : 'text-[#1a130e]/65'
                             : isLightRoom
-                              ? 'bg-[#e7dcc9] text-[#554431]'
-                              : 'bg-[#cfa458]/18 text-[#e2be76]'
+                              ? 'text-[#736452]'
+                              : 'text-[#9c8870]'
                         }`}
                       >
-                        <Tag className="w-2.5 h-2.5" />
                         {s.tag}
                       </span>
                     )}
@@ -377,49 +378,49 @@ function LibraryWorkspace() {
                 type="button"
                 onClick={() => setCreateShelfOpen(true)}
                 data-testid="quick-new-shelf-btn"
-                className={`inline-flex items-center gap-1 rounded-full px-3 py-2 sm:px-2.5 sm:py-1 text-xs border border-dashed transition cursor-pointer shrink-0 ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 h-9 sm:h-8 text-xs font-medium border border-dashed transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c88a2b]/70 cursor-pointer shrink-0 ${
                   isLightRoom
-                    ? 'border-[#b9a78e] text-[#5d4e3d] hover:border-[#7d623b] hover:bg-white/60'
-                    : 'border-[#c9a15c]/35 text-[#d7b572] hover:border-[#e0b86c] hover:bg-[#231912]/70'
+                    ? 'border-[#241d16]/22 text-[#5c4f40] hover:border-[#241d16]/40 hover:bg-white/70'
+                    : 'border-[#efe6d8]/22 text-[#cbb698] hover:border-[#efe6d8]/40 hover:bg-[#231b14]/75'
                 }`}
               >
-                <Plus className="w-3 h-3" />
-                New Shelf
+                <Plus className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                New shelf
               </button>
             </div>
           )}
 
-          {/* Hero Empty-Shelf Invitation featuring Scan Real Shelf */}
+          {/* Empty-Shelf Invitation */}
           {totalBooks === 0 && (
             <div className="max-w-2xl mx-auto mt-3 px-4 text-center">
               <div
-                className={`inline-flex flex-wrap items-center justify-center gap-2.5 rounded-2xl border px-4 py-3 text-xs shadow-lg backdrop-blur-md ${
+                className={`inline-flex flex-wrap items-center justify-center gap-3 rounded-xl border px-4 py-3 text-xs ${
                   isLightRoom
-                    ? 'border-[#d3c6b2] bg-white/80 text-[#463a2c]'
-                    : 'border-[#c9a15c]/25 bg-[#1c140e]/80 text-[#d6c3a6]'
+                    ? 'border-[#241d16]/12 bg-[#faf7f1]/90 text-[#463a2c] shadow-[0_1px_3px_rgba(36,29,22,0.06)]'
+                    : 'border-[#efe6d8]/12 bg-[#1c1611]/90 text-[#d6c3a6]'
                 }`}
               >
-                <span>Your shelf is ready — digitize a real bookcase photo or start with classics.</span>
+                <span>Empty shelf — scan a bookcase photo or add classic editions</span>
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <button
                     type="button"
                     onClick={() => openAddDialog('scan', null)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-[#d4aa5e] to-[#ab7e35] hover:from-[#dfb76c] hover:to-[#b8893e] px-3.5 py-1.5 text-xs font-semibold text-[#1a1107] shadow cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#c88a2b] hover:bg-[#d49635] h-8 px-3 text-xs font-medium text-[#1a1107] shadow-[inset_0_1px_0_rgba(255,247,224,0.32)] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
                   >
-                    <Camera className="w-3.5 h-3.5" />
-                    Scan Real Shelf
+                    <Camera className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                    Scan shelf photo
                   </button>
                   <button
                     type="button"
                     onClick={() => seedSamples(bookshelf.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium cursor-pointer transition ${
+                    className={`inline-flex items-center gap-1.5 rounded-lg border h-8 px-3 text-xs font-medium cursor-pointer transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${
                       isLightRoom
-                        ? 'border-[#c6b79f] bg-[#f4ece0] hover:bg-[#ebe0ce] text-[#3a2e20]'
-                        : 'border-[#dab468]/40 bg-[#2d1f14] hover:bg-[#3c2a1b] text-[#f7e3bb]'
+                        ? 'border-[#241d16]/14 bg-white hover:bg-[#f3ece0] text-[#241d16]'
+                        : 'border-[#efe6d8]/14 bg-[#261e17] hover:bg-[#32271e] text-[#f3e6d0]'
                     }`}
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-[#d9b265]" />
-                    Stock Sample Classics
+                    <BookOpen className="w-4 h-4 shrink-0 opacity-75" strokeWidth={1.5} />
+                    Add classic editions
                   </button>
                 </div>
               </div>
@@ -435,13 +436,13 @@ function LibraryWorkspace() {
                 data-testid="prev-shelf-arrow"
                 title={`Previous shelf: ${prevShelf.name}${prevShelf.tag ? ` (${prevShelf.tag})` : ''}`}
                 aria-label={`Previous shelf: ${prevShelf.name}`}
-                className={`hidden xl:flex fixed left-4 2xl:left-6 top-1/2 -translate-y-1/2 z-20 flex-col items-center justify-center w-11 h-20 rounded-2xl border backdrop-blur-md shadow-lg transition hover:scale-105 cursor-pointer ${
+                className={`hidden xl:flex fixed left-4 2xl:left-6 top-1/2 -translate-y-1/2 z-20 flex-col items-center justify-center w-10 h-16 rounded-xl border transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c88a2b]/70 cursor-pointer ${
                   isLightRoom
-                    ? 'bg-white/80 hover:bg-white border-[#cfc2ae] text-[#352b20]'
-                    : 'bg-[#1a130e]/80 hover:bg-[#2a1e15]/95 border-[#c9a15c]/30 text-[#ebd6b1]'
+                    ? 'bg-[#faf7f1]/85 hover:bg-white border-[#241d16]/12 hover:border-[#241d16]/24 text-[#352b20] shadow-[0_4px_12px_rgba(36,29,22,0.08)]'
+                    : 'bg-[#1c1611]/85 hover:bg-[#271f18] border-[#efe6d8]/12 hover:border-[#efe6d8]/24 text-[#ebd6b1]'
                 }`}
               >
-                <ChevronLeft className="w-6 h-6" />
+                <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
               </button>
             )}
 
@@ -451,6 +452,8 @@ function LibraryWorkspace() {
               onLocated={() => setLocateRequest(null)}
               bookshelf={bookshelf}
               spotlight={spotlight}
+              showHoneypot={honeypotVisible}
+              onDismissHoneypot={() => setHoneypotVisible(false)}
               onSelectBook={(sb) => setSelectedShelfBookId(sb.id)}
               onQuickUpdateBook={handleQuickUpdateBook}
               onQuickAddToCompartment={(compId) => openAddDialog('search', compId)}
@@ -466,27 +469,27 @@ function LibraryWorkspace() {
                 data-testid="next-shelf-arrow"
                 title={`Next shelf: ${nextShelf.name}${nextShelf.tag ? ` (${nextShelf.tag})` : ''}`}
                 aria-label={`Next shelf: ${nextShelf.name}`}
-                className={`hidden xl:flex fixed right-4 2xl:right-6 top-1/2 -translate-y-1/2 z-20 flex-col items-center justify-center w-11 h-20 rounded-2xl border backdrop-blur-md shadow-lg transition hover:scale-105 cursor-pointer ${
+                className={`hidden xl:flex fixed right-4 2xl:right-6 top-1/2 -translate-y-1/2 z-20 flex-col items-center justify-center w-10 h-16 rounded-xl border transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c88a2b]/70 cursor-pointer ${
                   isLightRoom
-                    ? 'bg-white/80 hover:bg-white border-[#cfc2ae] text-[#352b20]'
-                    : 'bg-[#1a130e]/80 hover:bg-[#2a1e15]/95 border-[#c9a15c]/30 text-[#ebd6b1]'
+                    ? 'bg-[#faf7f1]/85 hover:bg-white border-[#241d16]/12 hover:border-[#241d16]/24 text-[#352b20] shadow-[0_4px_12px_rgba(36,29,22,0.08)]'
+                    : 'bg-[#1c1611]/85 hover:bg-[#271f18] border-[#efe6d8]/12 hover:border-[#efe6d8]/24 text-[#ebd6b1]'
                 }`}
               >
-                <ChevronRight className="w-6 h-6" />
+                <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
               </button>
             )}
           </div>
 
-          {/* Floating Live Shelf Spotlight / Lens Pill Bar */}
+          {/* Live Shelf Spotlight Filter Bar */}
           {totalBooks > 0 && (
             <div
               role="toolbar"
               aria-label="Shelf spotlight filter"
               data-testid="shelf-spotlight-bar"
-              className={`mb-4 mx-3 inline-flex items-center gap-1 rounded-full border p-1 backdrop-blur-md shadow-lg max-w-[calc(100%-1.5rem)] overflow-x-auto no-scrollbar ${
+              className={`mb-4 mx-4 inline-flex items-center gap-1 rounded-xl border p-1 max-w-[calc(100%-2rem)] overflow-x-auto no-scrollbar ${
                 isLightRoom
-                  ? 'border-[#d4c7b3]/90 bg-white/70 text-[#43372a]'
-                  : 'border-[#c9a15c]/20 bg-[#17110c]/75 text-[#c8b396]'
+                  ? 'border-[#241d16]/12 bg-[#faf7f1]/85 text-[#43372a] shadow-[0_1px_3px_rgba(36,29,22,0.06)]'
+                  : 'border-[#efe6d8]/12 bg-[#1c1611]/85 text-[#c8b396]'
               }`}
             >
               {(
@@ -494,7 +497,7 @@ function LibraryWorkspace() {
                   { id: 'all', label: 'All', count: totalBooks },
                   { id: 'reading', label: 'Reading', count: spotlightCounts.reading, Icon: Bookmark },
                   { id: 'finished', label: 'Finished', count: spotlightCounts.finished, Icon: CheckCircle2 },
-                  { id: 'favorites', label: '4–5★', count: spotlightCounts.favorites, Icon: Star },
+                  { id: 'favorites', label: '4–5', count: spotlightCounts.favorites, Icon: Star },
                   { id: 'notes', label: 'Notes', count: spotlightCounts.notes, Icon: StickyNote },
                   ...(hasAnyReadingSignal
                     ? [{ id: 'unread' as const, label: 'Unread', count: spotlightCounts.unread }]
@@ -515,22 +518,22 @@ function LibraryWorkspace() {
                     disabled={disabled}
                     aria-pressed={active}
                     onClick={() => setSpotlight((curr) => (curr === id ? 'all' : id))}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 sm:py-1 text-xs sm:text-[11px] min-h-[36px] sm:min-h-0 transition whitespace-nowrap shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 h-9 sm:h-7 text-xs transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c88a2b]/70 whitespace-nowrap shrink-0 ${
                       active
                         ? isLightRoom
-                          ? 'bg-[#2a2219] text-[#faf4e8] font-semibold shadow-sm cursor-pointer'
-                          : 'bg-[#cfa458] text-[#1a1107] font-semibold shadow-sm cursor-pointer'
+                          ? 'bg-[#241d16] text-[#faf5ec] font-medium cursor-pointer'
+                          : 'bg-[#efe6d8] text-[#1a130e] font-medium cursor-pointer'
                         : disabled
                           ? 'opacity-35 cursor-default'
                           : isLightRoom
-                            ? 'hover:bg-[#ebe1d1] cursor-pointer'
-                            : 'hover:bg-[#2a1f16] hover:text-[#f4e5cc] cursor-pointer'
+                            ? 'hover:bg-[#241d16]/[0.06] cursor-pointer'
+                            : 'hover:bg-[#efe6d8]/[0.08] hover:text-[#f4e5cc] cursor-pointer'
                     }`}
                   >
-                    {Icon && <Icon className="w-3 h-3" />}
+                    {Icon && <Icon className="w-3.5 h-3.5 shrink-0 opacity-75" strokeWidth={1.5} />}
                     <span>{label}</span>
                     {id !== 'all' && count > 0 && (
-                      <span className="opacity-70 tabular-nums text-[10px]">
+                      <span className="opacity-65 tabular-nums font-mono text-[11px]">
                         {count}
                       </span>
                     )}
@@ -542,40 +545,40 @@ function LibraryWorkspace() {
 
           {/* Mobile Prev/Next Shelf Arrows */}
           {bookshelves.length > 1 && (
-            <div className="flex md:hidden items-center justify-center gap-3 px-3 pb-3 w-full max-w-md">
+            <div className="flex md:hidden items-center justify-center gap-3 px-4 pb-3 w-full max-w-md">
               <button
                 type="button"
                 onClick={goToPrevShelf}
-                className={`inline-flex items-center gap-1 rounded-full border px-3 py-2 text-xs cursor-pointer min-w-0 ${
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 h-9 text-xs font-medium transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer min-w-0 ${
                   isLightRoom
-                    ? 'bg-white/80 border-[#cfc2ae] text-[#352b20]'
-                    : 'bg-[#1b140e]/80 border-[#c9a15c]/28 text-[#e7d4b3]'
+                    ? 'bg-[#faf7f1]/90 border-[#241d16]/12 text-[#352b20]'
+                    : 'bg-[#1c1611]/90 border-[#efe6d8]/12 text-[#e7d4b3]'
                 }`}
               >
-                <ChevronLeft className="w-4 h-4 shrink-0" />
-                <span className="max-w-[110px] truncate">{prevShelf?.name}</span>
+                <ChevronLeft className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                <span className="max-w-[112px] truncate">{prevShelf?.name}</span>
               </button>
-              <span className="text-xs opacity-70 tabular-nums shrink-0">
+              <span className="text-xs opacity-70 tabular-nums font-mono shrink-0">
                 {activeIndex + 1} / {bookshelves.length}
               </span>
               <button
                 type="button"
                 onClick={goToNextShelf}
-                className={`inline-flex items-center gap-1 rounded-full border px-3 py-2 text-xs cursor-pointer min-w-0 ${
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 h-9 text-xs font-medium transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer min-w-0 ${
                   isLightRoom
-                    ? 'bg-white/80 border-[#cfc2ae] text-[#352b20]'
-                    : 'bg-[#1b140e]/80 border-[#c9a15c]/28 text-[#e7d4b3]'
+                    ? 'bg-[#faf7f1]/90 border-[#241d16]/12 text-[#352b20]'
+                    : 'bg-[#1c1611]/90 border-[#efe6d8]/12 text-[#e7d4b3]'
                 }`}
               >
-                <span className="max-w-[110px] truncate">{nextShelf?.name}</span>
-                <ChevronRight className="w-4 h-4 shrink-0" />
+                <span className="max-w-[112px] truncate">{nextShelf?.name}</span>
+                <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.5} />
               </button>
             </div>
           )}
 
           <p
-            className={`text-[11px] pb-[max(1.5rem,env(safe-area-inset-bottom))] px-4 text-center opacity-70 ${
-              isLightRoom ? 'text-[#736452]' : 'text-[#84725d]'
+            className={`text-xs pb-[max(1.5rem,env(safe-area-inset-bottom))] px-4 text-center opacity-75 ${
+              isLightRoom ? 'text-[#6c5d4c]' : 'text-[#96836c]'
             }`}
           >
             <span className="sm:hidden">
@@ -588,7 +591,13 @@ function LibraryWorkspace() {
         </main>
       )}
 
-      {sharingShelf && <ShareShelfDialog shelf={sharingShelf} onClose={() => setSharingShelf(null)} />}
+      {sharingShelf && (
+        <ShareShelfDialog
+          shelf={sharingShelf}
+          showHoneypot={honeypotVisible}
+          onClose={() => setSharingShelf(null)}
+        />
+      )}
 
       {/* Modals & Drawers */}
       <BookRevealModal

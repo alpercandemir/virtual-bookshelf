@@ -467,3 +467,37 @@ describe('Mobile UX ergonomics', () => {
     expect(screen.getByTestId('manual-author-input').className).toContain('text-base');
   });
 });
+
+describe('Upper-left stoneware honeypot accent', () => {
+  it('renders on the bookcase, replays the pour on shelf switch or click, dismisses via close button, and stays static in export mode', async () => {
+    const shelfA = makeBookshelf(3);
+    const shelfB = { ...makeBookshelf(2), id: 'shelf-2', name: 'Second Shelf' };
+    const onDismiss = vi.fn();
+
+    const { rerender } = render(
+      <Bookshelf bookshelf={shelfA} onSelectBook={vi.fn()} onDismissHoneypot={onDismiss} />
+    );
+
+    const honeypot = screen.getByTestId('bookshelf-honeypot');
+    expect(honeypot).toBeVisible();
+    expect(honeypot).toHaveAttribute('data-pour-cycle', '0');
+    expect(honeypot).not.toHaveAttribute('data-static');
+
+    fireEvent.click(screen.getByTestId('honeypot-trigger'));
+    expect(honeypot).toHaveAttribute('data-pour-cycle', '1');
+
+    rerender(
+      <Bookshelf bookshelf={shelfB} onSelectBook={vi.fn()} onDismissHoneypot={onDismiss} />
+    );
+    expect(screen.getByTestId('bookshelf-honeypot')).toHaveAttribute('data-pour-cycle', '2');
+
+    fireEvent.click(screen.getByTestId('honeypot-close-btn'));
+    expect(screen.getByTestId('bookshelf-honeypot')).toHaveAttribute('data-closing', 'true');
+    await waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1));
+
+    rerender(<Bookshelf bookshelf={shelfB} forExport onSelectBook={vi.fn()} />);
+    expect(screen.getByTestId('bookshelf-honeypot')).toHaveAttribute('data-static', 'true');
+    expect(screen.queryByTestId('honeypot-trigger')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('honeypot-close-btn')).not.toBeInTheDocument();
+  });
+});
