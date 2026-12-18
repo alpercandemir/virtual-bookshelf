@@ -241,9 +241,9 @@ export const ShelfCompartment = React.memo(function ShelfCompartment({
                 <button
                   type="button"
                   onClick={() => onQuickAddToCompartment(compartment.id)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#c9a15c]/25 bg-[#1a110b]/60 hover:bg-[#2c1e13]/85 hover:border-[#dfb86e]/50 px-3.5 py-1.5 text-xs text-[#cbb596] hover:text-[#f6e4c1] transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#efe6d8]/18 bg-[#1a110b]/70 hover:bg-[#2c1e13]/90 hover:border-[#efe6d8]/35 px-3 h-8 text-xs font-medium text-[#d7c4a8] hover:text-[#f6e4c1] transition-[background-color,border-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-4 h-4 shrink-0" strokeWidth={1.5} />
                   Add a book to this shelf
                 </button>
               )}
@@ -256,9 +256,9 @@ export const ShelfCompartment = React.memo(function ShelfCompartment({
                 onClick={() => onQuickAddToCompartment(compartment.id)}
                 title="Add a book to this shelf"
                 aria-label={`Add book to shelf ${compartment.row + 1}`}
-                className="opacity-65 sm:opacity-0 sm:group-hover/comp:opacity-75 hover:!opacity-100 focus-visible:opacity-100 transition-opacity ml-auto mr-1 mb-3 flex items-center justify-center w-9 h-9 sm:w-8 sm:h-8 rounded-full border border-dashed border-[#d6b26d]/45 bg-[#191009]/65 text-[#dfc080] hover:bg-[#2d1f14]/90 cursor-pointer shrink-0"
+                className="opacity-65 sm:opacity-0 sm:group-hover/comp:opacity-75 hover:!opacity-100 focus-visible:opacity-100 transition-[opacity,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ml-auto mr-1 mb-3 flex items-center justify-center w-9 h-9 sm:w-8 sm:h-8 rounded-lg border border-dashed border-[#efe6d8]/30 bg-[#191009]/70 text-[#e6cfa3] hover:bg-[#2d1f14]/90 cursor-pointer shrink-0"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4" strokeWidth={1.5} />
               </button>
             )
           )}
