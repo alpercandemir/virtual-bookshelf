@@ -2115,3 +2115,310 @@
     opacity: 0 !important;
   }
 }
+
+/* ==========================================================================
+   UPPER-RIGHT SEASONAL TABLETOP CHRISTMAS TREE (Shown until 2 January 2027)
+   ========================================================================== */
+.christmas-tree-accent {
+  position: absolute;
+  top: -99px;
+  right: -8px;
+  width: 104px;
+  height: 112px;
+  z-index: 26;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.christmas-tree-accent[data-cabinet-style="modern"] {
+  right: -4px;
+}
+
+.christmas-tree-accent[data-closing="true"] {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.christmas-tree-controls {
+  position: absolute;
+  top: 2px;
+  right: 10px;
+  width: 84px;
+  height: 104px;
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.christmas-tree-trigger {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  width: 68px;
+  height: 94px;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.christmas-tree-trigger:focus-visible {
+  outline: 2px solid #c88a2b;
+  outline-offset: 2px;
+}
+
+.christmas-tree-dismiss {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid rgba(239, 230, 216, 0.18);
+  background: rgba(28, 22, 17, 0.92);
+  color: #cbb698;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
+  cursor: pointer;
+  z-index: 3;
+  opacity: 0;
+  transform: scale(0.9);
+  pointer-events: none;
+  transition:
+    opacity 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.library-room[data-room-mode="light"] .christmas-tree-dismiss {
+  border-color: rgba(36, 29, 22, 0.14);
+  background: rgba(250, 247, 241, 0.94);
+  color: #5c4f40;
+  box-shadow: 0 2px 6px rgba(36, 29, 22, 0.1);
+}
+
+.christmas-tree-controls:hover .christmas-tree-dismiss,
+.christmas-tree-controls:focus-within .christmas-tree-dismiss {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.christmas-tree-dismiss:hover {
+  background: #2b221a;
+  border-color: rgba(239, 230, 216, 0.32);
+  color: #f6ead7;
+}
+
+.library-room[data-room-mode="light"] .christmas-tree-dismiss:hover {
+  background: #ffffff;
+  border-color: rgba(36, 29, 22, 0.28);
+  color: #231d17;
+}
+
+.christmas-tree-dismiss:active {
+  transform: scale(0.94);
+}
+
+.christmas-tree-dismiss:focus-visible {
+  outline: 2px solid #c88a2b;
+  outline-offset: 2px;
+}
+
+.christmas-tree-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.42));
+  transition: filter 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.library-room[data-room-mode="light"] .christmas-tree-svg {
+  filter: drop-shadow(0 5px 10px rgba(48, 34, 18, 0.16));
+}
+
+.christmas-tree-controls:hover ~ .christmas-tree-svg {
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.42)) brightness(1.04);
+}
+
+.library-room[data-room-mode="light"] .christmas-tree-controls:hover ~ .christmas-tree-svg {
+  filter: drop-shadow(0 5px 10px rgba(48, 34, 18, 0.18)) brightness(1.03);
+}
+
+.christmas-tree-body {
+  transform-box: fill-box;
+  transform-origin: 50% 96%;
+  animation: christmas-tree-settle 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes christmas-tree-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Warm tungsten ambient wash, cornice light pool & filament twinkle states */
+.tree-ambient-glow {
+  opacity: 0.96;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.library-room[data-room-mode="light"] .tree-ambient-glow {
+  opacity: 0.32;
+}
+
+.tree-crown-glow {
+  opacity: 0.85;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.library-room[data-room-mode="light"] .tree-crown-glow {
+  opacity: 0.34;
+}
+
+.tree-star-glow {
+  opacity: 0.92;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.library-room[data-room-mode="light"] .tree-star-glow {
+  opacity: 0.42;
+}
+
+.tree-light-halo {
+  opacity: 0.96;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.library-room[data-room-mode="light"] .tree-light-halo {
+  opacity: 0.78;
+}
+
+.tree-light-sparkle {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  opacity: 0.88;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.library-room[data-room-mode="light"] .tree-light-sparkle {
+  opacity: 0.72;
+}
+
+.tree-light-bulb {
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Lights switched off by clicking the tree */
+.christmas-tree-accent[data-lights="off"] .tree-ambient-glow,
+.christmas-tree-accent[data-lights="off"] .tree-crown-glow,
+.christmas-tree-accent[data-lights="off"] .tree-star-glow,
+.christmas-tree-accent[data-lights="off"] .tree-light-halo,
+.christmas-tree-accent[data-lights="off"] .tree-light-sparkle {
+  opacity: 0;
+}
+
+.christmas-tree-accent[data-lights="off"] .tree-light {
+  animation: none;
+  opacity: 0.72;
+}
+
+/* Gentle staggered warm incandescent twinkle when lit (opacity/transform only) */
+.christmas-tree-accent[data-lights="on"]:not([data-static="true"]) .tree-light-g1 {
+  animation: tree-filament-twinkle 2800ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.christmas-tree-accent[data-lights="on"]:not([data-static="true"]) .tree-light-g2 {
+  animation: tree-filament-twinkle 3400ms cubic-bezier(0.4, 0, 0.6, 1) 900ms infinite;
+}
+
+.christmas-tree-accent[data-lights="on"]:not([data-static="true"]) .tree-light-g3 {
+  animation: tree-filament-twinkle 4000ms cubic-bezier(0.4, 0, 0.6, 1) 1800ms infinite;
+}
+
+.christmas-tree-accent[data-lights="on"]:not([data-static="true"]) .tree-star-glow {
+  animation: tree-star-breathe 3600ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes tree-filament-twinkle {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.56;
+  }
+}
+
+@keyframes tree-star-breathe {
+  0%, 100% {
+    opacity: 0.94;
+  }
+  50% {
+    opacity: 0.64;
+  }
+}
+
+/* Settled static state for PNG exports */
+.christmas-tree-accent[data-static="true"] .christmas-tree-body,
+.christmas-tree-accent[data-static="true"] .tree-light,
+.christmas-tree-accent[data-static="true"] .tree-star-glow {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+@media (max-width: 639px) {
+  .christmas-tree-accent {
+    top: -71px;
+    right: -4px;
+    width: 74px;
+    height: 80px;
+  }
+
+  .christmas-tree-accent[data-cabinet-style="modern"] {
+    right: -2px;
+  }
+
+  .christmas-tree-controls {
+    top: 2px;
+    right: 4px;
+    width: 66px;
+    height: 74px;
+  }
+
+  .christmas-tree-trigger {
+    top: 4px;
+    left: 6px;
+    width: 52px;
+    height: 68px;
+  }
+
+  .christmas-tree-dismiss {
+    top: 2px;
+    right: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-tree-body,
+  .christmas-tree-accent .tree-light,
+  .christmas-tree-accent .tree-star-glow {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

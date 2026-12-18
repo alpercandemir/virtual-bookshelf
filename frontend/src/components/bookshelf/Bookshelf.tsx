@@ -36,8 +36,10 @@ import {
   X,
 } from 'lucide-react';
 import { BookVisual, type ShelfSpotlightMode } from './Book';
+import { ChristmasTreeAccent } from './ChristmasTreeAccent';
 import { HoneypotAccent } from './HoneypotAccent';
 import { ShelfCompartment } from './ShelfCompartment';
+import { isChristmasTreeActive } from '../../utils/seasonalDecorations';
 
 export interface BookshelfProps {
   bookshelf: BookshelfDto;
@@ -62,6 +64,8 @@ export interface BookshelfProps {
   forExport?: boolean;
   showHoneypot?: boolean;
   onDismissHoneypot?: () => void;
+  showChristmasTree?: boolean;
+  onDismissChristmasTree?: () => void;
 }
 
 interface ShelfLevelGroup {
@@ -129,6 +133,8 @@ export function Bookshelf({
   forExport = false,
   showHoneypot = true,
   onDismissHoneypot,
+  showChristmasTree,
+  onDismissChristmasTree,
 }: BookshelfProps) {
   const [activeBook, setActiveBook] = React.useState<ShelfBookDto | null>(null);
   const [draftCompartments, setDraftCompartments] = React.useState<
@@ -416,6 +422,7 @@ export function Bookshelf({
 
   const showSconce = bookshelf.configuration.showSconceLight !== false;
   const showBookends = bookshelf.configuration.showBookends !== false;
+  const isChristmasTreeVisible = showChristmasTree ?? isChristmasTreeActive();
   const cabinetStyle =
     bookshelf.configuration.cabinetStyle ??
     getRoomThemeMeta(bookshelf.roomTheme).defaultCabinetStyle;
@@ -529,7 +536,11 @@ export function Bookshelf({
         )}
 
         {/* Horizontally scrollable viewport wrapper on narrow screens to keep book spines readable */}
-        <div className="library-scroll overflow-x-auto pb-8 sm:pb-10 pt-14 sm:pt-20">
+        <div
+          className={`library-scroll overflow-x-auto pb-8 sm:pb-10 ${
+            isChristmasTreeVisible ? 'pt-[72px] sm:pt-24' : 'pt-14 sm:pt-20'
+          }`}
+        >
           <div className="relative mx-auto w-full max-w-[1040px] sm:min-w-[720px] px-3 sm:px-6">
             {/* Warm Overhead Brass Gallery Lamp & Sconce Glow */}
             {showSconce && (
@@ -556,6 +567,15 @@ export function Bookshelf({
                   cabinetStyle={cabinetStyle}
                   forExport={forExport}
                   onDismiss={onDismissHoneypot}
+                />
+              )}
+
+              {/* Seasonal Potted Tabletop Christmas Tree on the upper-right cornice (until 2 Jan 2027) */}
+              {isChristmasTreeVisible && (
+                <ChristmasTreeAccent
+                  cabinetStyle={cabinetStyle}
+                  forExport={forExport}
+                  onDismiss={onDismissChristmasTree}
                 />
               )}
 

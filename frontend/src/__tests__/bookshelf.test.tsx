@@ -11,6 +11,7 @@ import { BookRevealModal } from '../components/book-detail/BookRevealModal';
 import { BookSearchModal } from '../components/search/BookSearchModal';
 import { ShelfCustomizerDrawer } from '../components/customizer/ShelfCustomizerDrawer';
 import { ApiError } from '../api/client';
+import { isChristmasTreeActive } from '../utils/seasonalDecorations';
 
 function makeShelfBook(
   index: number,
@@ -499,5 +500,65 @@ describe('Upper-left stoneware honeypot accent', () => {
     expect(screen.getByTestId('bookshelf-honeypot')).toHaveAttribute('data-static', 'true');
     expect(screen.queryByTestId('honeypot-trigger')).not.toBeInTheDocument();
     expect(screen.queryByTestId('honeypot-close-btn')).not.toBeInTheDocument();
+  });
+});
+
+describe('Seasonal upper-right Christmas tree decoration', () => {
+  it('stays active through 1 January 2027 and turns off starting 2 January 2027', () => {
+    expect(isChristmasTreeActive(new Date(2026, 11, 18, 19, 30, 0))).toBe(true);
+    expect(isChristmasTreeActive(new Date(2026, 11, 31, 23, 59, 59))).toBe(true);
+    expect(isChristmasTreeActive(new Date(2027, 0, 1, 23, 59, 59, 999))).toBe(true);
+    expect(isChristmasTreeActive(new Date(2027, 0, 2, 0, 0, 0, 0))).toBe(false);
+    expect(isChristmasTreeActive(new Date(2027, 0, 3, 12, 0, 0))).toBe(false);
+    expect(isChristmasTreeActive(new Date(2027, 11, 25, 12, 0, 0))).toBe(false);
+  });
+
+  it('renders on the bookcase during the season, toggles lights, dismisses, stays static in export, and disappears starting 2 January 2027', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2026, 11, 20, 12, 0, 0));
+      const shelf = makeBookshelf(3);
+      const onDismiss = vi.fn();
+
+      const { rerender } = render(
+        <Bookshelf
+          bookshelf={shelf}
+          onSelectBook={vi.fn()}
+          onDismissChristmasTree={onDismiss}
+        />
+      );
+
+      const tree = screen.getByTestId('bookshelf-christmas-tree');
+      expect(tree).toBeVisible();
+      expect(tree).toHaveAttribute('data-lights', 'on');
+      expect(tree).not.toHaveAttribute('data-static');
+
+      const trigger = screen.getByTestId('christmas-tree-trigger');
+      expect(trigger).toHaveAttribute('aria-pressed', 'true');
+      fireEvent.click(trigger);
+      expect(tree).toHaveAttribute('data-lights', 'off');
+      expect(trigger).toHaveAttribute('aria-pressed', 'false');
+
+      fireEvent.click(trigger);
+      expect(tree).toHaveAttribute('data-lights', 'on');
+
+      fireEvent.click(screen.getByTestId('christmas-tree-close-btn'));
+      expect(screen.getByTestId('bookshelf-christmas-tree')).toHaveAttribute('data-closing', 'true');
+      vi.advanceTimersByTime(200);
+      expect(onDismiss).toHaveBeenCalledTimes(1);
+
+      rerender(<Bookshelf bookshelf={shelf} forExport onSelectBook={vi.fn()} />);
+      expect(screen.getByTestId('bookshelf-christmas-tree')).toHaveAttribute('data-static', 'true');
+      expect(screen.getByTestId('bookshelf-christmas-tree')).toHaveAttribute('data-lights', 'on');
+      expect(screen.queryByTestId('christmas-tree-trigger')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('christmas-tree-close-btn')).not.toBeInTheDocument();
+
+      // Starting 2 January 2027, the tree is no longer rendered by default
+      vi.setSystemTime(new Date(2027, 0, 2, 0, 0, 0));
+      rerender(<Bookshelf bookshelf={shelf} onSelectBook={vi.fn()} />);
+      expect(screen.queryByTestId('bookshelf-christmas-tree')).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -35,6 +35,7 @@ import { BookSearchModal } from './components/search/BookSearchModal';
 import { LibrarySearchPalette } from './components/search/LibrarySearchPalette';
 import { ApiError } from './api/client';
 import { arrangeBookshelf } from './utils/shelfSorting';
+import { useChristmasTreeActive } from './utils/seasonalDecorations';
 
 function LibraryWorkspace() {
   const { user, logout } = useAuth();
@@ -84,6 +85,9 @@ function LibraryWorkspace() {
   const [libraryFindOpen, setLibraryFindOpen] = useState(false);
   const [spotlight, setSpotlight] = useState<ShelfSpotlightMode>('all');
   const [honeypotVisible, setHoneypotVisible] = useState(true);
+  const christmasTreeSeasonActive = useChristmasTreeActive();
+  const [christmasTreeDismissed, setChristmasTreeDismissed] = useState(false);
+  const christmasTreeVisible = christmasTreeSeasonActive && !christmasTreeDismissed;
 
   // Reset spotlight when switching shelves
   useEffect(() => {
@@ -311,6 +315,8 @@ function LibraryWorkspace() {
         onSeedSamples={() => seedSamples(bookshelf.id)}
         honeypotHidden={!honeypotVisible}
         onShowHoneypot={() => setHoneypotVisible(true)}
+        christmasTreeHidden={christmasTreeSeasonActive && christmasTreeDismissed}
+        onShowChristmasTree={() => setChristmasTreeDismissed(false)}
         onOpenAdminPanel={user.isAdmin ? () => setAdminPanelOpen(true) : undefined}
         onLogout={logout}
       />
@@ -454,6 +460,8 @@ function LibraryWorkspace() {
               spotlight={spotlight}
               showHoneypot={honeypotVisible}
               onDismissHoneypot={() => setHoneypotVisible(false)}
+              showChristmasTree={christmasTreeVisible}
+              onDismissChristmasTree={() => setChristmasTreeDismissed(true)}
               onSelectBook={(sb) => setSelectedShelfBookId(sb.id)}
               onQuickUpdateBook={handleQuickUpdateBook}
               onQuickAddToCompartment={(compId) => openAddDialog('search', compId)}
@@ -595,6 +603,7 @@ function LibraryWorkspace() {
         <ShareShelfDialog
           shelf={sharingShelf}
           showHoneypot={honeypotVisible}
+          showChristmasTree={christmasTreeVisible}
           onClose={() => setSharingShelf(null)}
         />
       )}
