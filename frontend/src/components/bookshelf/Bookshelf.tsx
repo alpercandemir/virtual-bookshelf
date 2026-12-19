@@ -36,10 +36,13 @@ import {
   X,
 } from 'lucide-react';
 import { BookVisual, type ShelfSpotlightMode } from './Book';
-import { ChristmasTreeAccent } from './ChristmasTreeAccent';
 import { HoneypotAccent } from './HoneypotAccent';
+import { SeasonalAccentSlot } from './SeasonalAccentSlot';
 import { ShelfCompartment } from './ShelfCompartment';
-import { isChristmasTreeActive } from '../../utils/seasonalDecorations';
+import {
+  getActiveSeasonalAccent,
+  type SeasonalAccentId,
+} from '../../utils/seasonalDecorations';
 
 export interface BookshelfProps {
   bookshelf: BookshelfDto;
@@ -64,8 +67,8 @@ export interface BookshelfProps {
   forExport?: boolean;
   showHoneypot?: boolean;
   onDismissHoneypot?: () => void;
-  showChristmasTree?: boolean;
-  onDismissChristmasTree?: () => void;
+  seasonalAccent?: SeasonalAccentId | null;
+  onDismissSeasonalAccent?: () => void;
 }
 
 interface ShelfLevelGroup {
@@ -133,8 +136,8 @@ export function Bookshelf({
   forExport = false,
   showHoneypot = true,
   onDismissHoneypot,
-  showChristmasTree,
-  onDismissChristmasTree,
+  seasonalAccent,
+  onDismissSeasonalAccent,
 }: BookshelfProps) {
   const [activeBook, setActiveBook] = React.useState<ShelfBookDto | null>(null);
   const [draftCompartments, setDraftCompartments] = React.useState<
@@ -422,7 +425,10 @@ export function Bookshelf({
 
   const showSconce = bookshelf.configuration.showSconceLight !== false;
   const showBookends = bookshelf.configuration.showBookends !== false;
-  const isChristmasTreeVisible = showChristmasTree ?? isChristmasTreeActive();
+  const resolvedSeasonalAccent =
+    seasonalAccent !== undefined
+      ? seasonalAccent
+      : (getActiveSeasonalAccent()?.id ?? null);
   const cabinetStyle =
     bookshelf.configuration.cabinetStyle ??
     getRoomThemeMeta(bookshelf.roomTheme).defaultCabinetStyle;
@@ -538,7 +544,7 @@ export function Bookshelf({
         {/* Horizontally scrollable viewport wrapper on narrow screens to keep book spines readable */}
         <div
           className={`library-scroll overflow-x-auto pb-8 sm:pb-10 ${
-            isChristmasTreeVisible ? 'pt-[72px] sm:pt-24' : 'pt-14 sm:pt-20'
+            resolvedSeasonalAccent !== null ? 'pt-[72px] sm:pt-24' : 'pt-14 sm:pt-20'
           }`}
         >
           <div className="relative mx-auto w-full max-w-[1040px] sm:min-w-[720px] px-3 sm:px-6">
@@ -570,12 +576,13 @@ export function Bookshelf({
                 />
               )}
 
-              {/* Seasonal Potted Tabletop Christmas Tree on the upper-right cornice (until 2 Jan 2027) */}
-              {isChristmasTreeVisible && (
-                <ChristmasTreeAccent
+              {/* Monthly Seasonal Cornice Decoration on the upper-right corner */}
+              {resolvedSeasonalAccent !== null && (
+                <SeasonalAccentSlot
+                  accentId={resolvedSeasonalAccent}
                   cabinetStyle={cabinetStyle}
                   forExport={forExport}
-                  onDismiss={onDismissChristmasTree}
+                  onDismiss={onDismissSeasonalAccent}
                 />
               )}
 

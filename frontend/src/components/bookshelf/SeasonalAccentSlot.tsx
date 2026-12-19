@@ -1,0 +1,43 @@
+import React from 'react';
+import type { CabinetStyle } from '@bookshelf/shared';
+import type { SeasonalAccentId } from '../../utils/seasonalDecorations';
+import { ChristmasTreeAccent } from './ChristmasTreeAccent';
+import { JanuaryCatAccent } from './JanuaryCatAccent';
+
+interface SeasonalAccentSlotProps {
+  accentId: SeasonalAccentId;
+  cabinetStyle: CabinetStyle;
+  forExport?: boolean;
+  onDismiss?: () => void;
+}
+
+/**
+ * Monthly upper-right cornice accent dispatcher.
+ * Keeps every month's decoration aligned on the same physical shelf corner
+ * with matching hover-to-hide and PNG export behavior.
+ */
+export function SeasonalAccentSlot({
+  accentId,
+  cabinetStyle,
+  forExport = false,
+  onDismiss,
+}: SeasonalAccentSlotProps) {
+  switch (accentId) {
+    case 'christmas-tree':
+      return (
+        <ChristmasTreeAccent
+          cabinetStyle={cabinetStyle}
+          forExport={forExport}
+          onDismiss={onDismiss}
+        />
+      );
+    case 'january-cat':
+      return (
+        <JanuaryCatAccent
+          cabinetStyle={cabinetStyle}
+          forExport={forExport}
+          onDismiss={onDismiss}
+        />
+      );
+  }
+}

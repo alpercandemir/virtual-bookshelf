@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import {
   resolvePhysicalDimensions,
   type BookshelfDto,
@@ -11,7 +11,10 @@ import { BookRevealModal } from '../components/book-detail/BookRevealModal';
 import { BookSearchModal } from '../components/search/BookSearchModal';
 import { ShelfCustomizerDrawer } from '../components/customizer/ShelfCustomizerDrawer';
 import { ApiError } from '../api/client';
-import { isChristmasTreeActive } from '../utils/seasonalDecorations';
+import {
+  getActiveSeasonalAccent,
+  isChristmasTreeActive,
+} from '../utils/seasonalDecorations';
 
 function makeShelfBook(
   index: number,
@@ -503,17 +506,30 @@ describe('Upper-left stoneware honeypot accent', () => {
   });
 });
 
-describe('Seasonal upper-right Christmas tree decoration', () => {
-  it('stays active through 1 January 2027 and turns off starting 2 January 2027', () => {
+describe('Monthly upper-right seasonal cornice decorations', () => {
+  it('shows the Christmas tree through 31 December, swaps to the grumpy January cat on 1 January, and hides when no month accent is registered', () => {
     expect(isChristmasTreeActive(new Date(2026, 11, 18, 19, 30, 0))).toBe(true);
-    expect(isChristmasTreeActive(new Date(2026, 11, 31, 23, 59, 59))).toBe(true);
-    expect(isChristmasTreeActive(new Date(2027, 0, 1, 23, 59, 59, 999))).toBe(true);
-    expect(isChristmasTreeActive(new Date(2027, 0, 2, 0, 0, 0, 0))).toBe(false);
-    expect(isChristmasTreeActive(new Date(2027, 0, 3, 12, 0, 0))).toBe(false);
-    expect(isChristmasTreeActive(new Date(2027, 11, 25, 12, 0, 0))).toBe(false);
+    expect(isChristmasTreeActive(new Date(2026, 11, 31, 23, 59, 59, 999))).toBe(true);
+    expect(getActiveSeasonalAccent(new Date(2026, 11, 31, 23, 59, 59, 999))?.id).toBe(
+      'christmas-tree'
+    );
+
+    expect(isChristmasTreeActive(new Date(2027, 0, 1, 0, 0, 0, 0))).toBe(false);
+    expect(getActiveSeasonalAccent(new Date(2027, 0, 1, 0, 0, 0, 0))?.id).toBe(
+      'january-cat'
+    );
+    expect(getActiveSeasonalAccent(new Date(2027, 0, 31, 23, 59, 59, 999))?.id).toBe(
+      'january-cat'
+    );
+
+    expect(getActiveSeasonalAccent(new Date(2027, 1, 1, 0, 0, 0, 0))).toBeNull();
+    expect(getActiveSeasonalAccent(new Date(2027, 6, 15, 12, 0, 0, 0))).toBeNull();
+    expect(getActiveSeasonalAccent(new Date(2027, 11, 25, 12, 0, 0, 0))?.id).toBe(
+      'christmas-tree'
+    );
   });
 
-  it('renders on the bookcase during the season, toggles lights, dismisses, stays static in export, and disappears starting 2 January 2027', async () => {
+  it('renders the December Christmas tree, toggles lights, dismisses, stays static in export, and swaps to the January cat on 1 January', async () => {
     vi.useFakeTimers();
     try {
       vi.setSystemTime(new Date(2026, 11, 20, 12, 0, 0));
@@ -524,7 +540,7 @@ describe('Seasonal upper-right Christmas tree decoration', () => {
         <Bookshelf
           bookshelf={shelf}
           onSelectBook={vi.fn()}
-          onDismissChristmasTree={onDismiss}
+          onDismissSeasonalAccent={onDismiss}
         />
       );
 
@@ -544,7 +560,9 @@ describe('Seasonal upper-right Christmas tree decoration', () => {
 
       fireEvent.click(screen.getByTestId('christmas-tree-close-btn'));
       expect(screen.getByTestId('bookshelf-christmas-tree')).toHaveAttribute('data-closing', 'true');
-      vi.advanceTimersByTime(200);
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
       expect(onDismiss).toHaveBeenCalledTimes(1);
 
       rerender(<Bookshelf bookshelf={shelf} forExport onSelectBook={vi.fn()} />);
@@ -553,10 +571,51 @@ describe('Seasonal upper-right Christmas tree decoration', () => {
       expect(screen.queryByTestId('christmas-tree-trigger')).not.toBeInTheDocument();
       expect(screen.queryByTestId('christmas-tree-close-btn')).not.toBeInTheDocument();
 
-      // Starting 2 January 2027, the tree is no longer rendered by default
-      vi.setSystemTime(new Date(2027, 0, 2, 0, 0, 0));
+      // Starting 1 January, the Christmas tree is replaced by the grumpy January cat
+      vi.setSystemTime(new Date(2027, 0, 1, 0, 0, 0));
+      const onDismissCat = vi.fn();
+      rerender(
+        <Bookshelf
+          bookshelf={shelf}
+          onSelectBook={vi.fn()}
+          onDismissSeasonalAccent={onDismissCat}
+        />
+      );
+      expect(screen.queryByTestId('bookshelf-christmas-tree')).not.toBeInTheDocument();
+
+      const cat = screen.getByTestId('bookshelf-january-cat');
+      expect(cat).toBeVisible();
+      expect(cat).toHaveAttribute('data-grumpy', 'false');
+      expect(cat).not.toHaveAttribute('data-static');
+
+      // Clicking disturbs the cat into its Grinch airplane-ears scowl, then settles back
+      fireEvent.click(screen.getByTestId('january-cat-trigger'));
+      expect(cat).toHaveAttribute('data-grumpy', 'true');
+      act(() => {
+        vi.advanceTimersByTime(2100);
+      });
+      expect(cat).toHaveAttribute('data-grumpy', 'false');
+
+      // Dismissing the cat animates out and calls onDismissSeasonalAccent
+      fireEvent.click(screen.getByTestId('january-cat-close-btn'));
+      expect(cat).toHaveAttribute('data-closing', 'true');
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+      expect(onDismissCat).toHaveBeenCalledTimes(1);
+
+      // Export mode renders a static settled January cat without interactive chrome
+      rerender(<Bookshelf bookshelf={shelf} forExport onSelectBook={vi.fn()} />);
+      expect(screen.getByTestId('bookshelf-january-cat')).toHaveAttribute('data-static', 'true');
+      expect(screen.getByTestId('bookshelf-january-cat')).toHaveAttribute('data-grumpy', 'false');
+      expect(screen.queryByTestId('january-cat-trigger')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('january-cat-close-btn')).not.toBeInTheDocument();
+
+      // Months without a registered accent render nothing in the upper-right slot
+      vi.setSystemTime(new Date(2027, 1, 1, 0, 0, 0));
       rerender(<Bookshelf bookshelf={shelf} onSelectBook={vi.fn()} />);
       expect(screen.queryByTestId('bookshelf-christmas-tree')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('bookshelf-january-cat')).not.toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }

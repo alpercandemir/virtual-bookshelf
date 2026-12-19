@@ -1,65 +1,113 @@
 import { useEffect, useState } from 'react';
 
+export type MonthIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
+
+export type SeasonalAccentId = 'christmas-tree' | 'january-cat';
+
+export interface SeasonalAccentMeta {
+  id: SeasonalAccentId;
+  monthIndex: MonthIndex;
+  label: string;
+  showMenuLabel: string;
+}
+
 /**
- * Exclusive cutoff for the holiday Christmas tree decoration.
- * Visible through January 1, 2027 and automatically removed starting
- * January 2, 2027 at 00:00:00 local time.
+ * Monthly registry for upper-right seasonal cornice decorations.
+ * Add new months here (0 = January ... 11 = December) and map them in
+ * `SeasonalAccentSlot` to rotate ornaments automatically each month.
+ *
+ * - December (11): Holiday Christmas tree (shown until January 1, 00:00 local time)
+ * - January (0): Grumpy fluffy tuxedo cat (shown Jan 1 through Jan 31)
  */
-export const CHRISTMAS_TREE_END_YEAR = 2027;
-export const CHRISTMAS_TREE_END_MONTH_INDEX = 0; // January (0-indexed)
-export const CHRISTMAS_TREE_END_DAY = 2;
+export const MONTHLY_SEASONAL_ACCENTS: Partial<Record<MonthIndex, SeasonalAccentMeta>> = {
+  0: {
+    id: 'january-cat',
+    monthIndex: 0,
+    label: 'January cat',
+    showMenuLabel: 'Show January cat',
+  },
+  11: {
+    id: 'christmas-tree',
+    monthIndex: 11,
+    label: 'Holiday tree',
+    showMenuLabel: 'Show holiday tree',
+  },
+};
 
 const MAX_SCHEDULE_DELAY_MS = 24 * 60 * 60 * 1000;
 
-export function getChristmasTreeEndDate(): Date {
-  return new Date(
-    CHRISTMAS_TREE_END_YEAR,
-    CHRISTMAS_TREE_END_MONTH_INDEX,
-    CHRISTMAS_TREE_END_DAY,
-    0,
-    0,
-    0,
-    0
-  );
+/**
+ * Returns local midnight on the 1st of the following calendar month.
+ */
+export function getNextMonthStartDate(now: Date = new Date()): Date {
+  return new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0);
 }
 
 /**
- * Returns true while the seasonal Christmas tree should be shown
- * (strictly before 2 January 2027, 00:00 local time).
+ * Returns the active seasonal accent for the given local date, or null
+ * when no decoration is registered for that month yet.
+ */
+export function getActiveSeasonalAccent(
+  now: Date = new Date()
+): SeasonalAccentMeta | null {
+  const month = now.getMonth() as MonthIndex;
+  return MONTHLY_SEASONAL_ACCENTS[month] ?? null;
+}
+
+/**
+ * Convenience predicate for whether the December holiday tree is currently active
+ * (active throughout December; replaced starting January 1 at 00:00 local time).
  */
 export function isChristmasTreeActive(now: Date = new Date()): boolean {
-  return now.getTime() < getChristmasTreeEndDate().getTime();
+  return getActiveSeasonalAccent(now)?.id === 'christmas-tree';
 }
 
 /**
- * Tracks whether the seasonal Christmas tree decoration is currently active,
- * automatically turning off when the local clock reaches 2 January 2027.
+ * Tracks the currently active monthly seasonal decoration, automatically
+ * transitioning when the local clock crosses a month boundary (e.g. Dec 31 -> Jan 1).
  */
-export function useChristmasTreeActive(): boolean {
-  const [active, setActive] = useState<boolean>(() => isChristmasTreeActive());
+export function useActiveSeasonalAccent(): SeasonalAccentMeta | null {
+  const [accent, setAccent] = useState<SeasonalAccentMeta | null>(() =>
+    getActiveSeasonalAccent()
+  );
 
   useEffect(() => {
-    const sync = () => setActive(isChristmasTreeActive());
-    sync();
-
-    if (!isChristmasTreeActive()) return;
-
-    const remainingMs = getChristmasTreeEndDate().getTime() - Date.now();
     let timerId: number | undefined;
-    if (remainingMs > 0 && remainingMs <= MAX_SCHEDULE_DELAY_MS) {
-      timerId = window.setTimeout(sync, remainingMs + 50);
-    }
 
-    const onVisibilityOrFocus = () => sync();
-    document.addEventListener('visibilitychange', onVisibilityOrFocus);
-    window.addEventListener('focus', onVisibilityOrFocus);
+    const scheduleAndSync = () => {
+      const now = new Date();
+      const current = getActiveSeasonalAccent(now);
+      setAccent((prev) => (prev?.id === current?.id ? prev : current));
+
+      if (timerId !== undefined) {
+        window.clearTimeout(timerId);
+        timerId = undefined;
+      }
+
+      const remainingMs = getNextMonthStartDate(now).getTime() - now.getTime();
+      if (remainingMs > 0 && remainingMs <= MAX_SCHEDULE_DELAY_MS) {
+        timerId = window.setTimeout(scheduleAndSync, remainingMs + 50);
+      }
+    };
+
+    scheduleAndSync();
+
+    document.addEventListener('visibilitychange', scheduleAndSync);
+    window.addEventListener('focus', scheduleAndSync);
 
     return () => {
       if (timerId !== undefined) window.clearTimeout(timerId);
-      document.removeEventListener('visibilitychange', onVisibilityOrFocus);
-      window.removeEventListener('focus', onVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', scheduleAndSync);
+      window.removeEventListener('focus', scheduleAndSync);
     };
   }, []);
 
-  return active;
+  return accent;
+}
+
+/**
+ * Backwards-compatible hook returning whether the December tree is active.
+ */
+export function useChristmasTreeActive(): boolean {
+  return useActiveSeasonalAccent()?.id === 'christmas-tree';
 }
