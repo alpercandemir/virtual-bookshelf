@@ -2,17 +2,18 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Download, Loader2, Share2, X } from 'lucide-react';
 import { getRoomThemeMeta, type BookshelfDto } from '@bookshelf/shared';
 import { downloadFile } from '../../utils/downloadFile';
+import type { SeasonalAccentId } from '../../utils/seasonalDecorations';
 import { Bookshelf } from './Bookshelf';
 
 export function ShareShelfDialog({
   shelf,
   showHoneypot = true,
-  showChristmasTree,
+  seasonalAccent,
   onClose,
 }: {
   shelf: BookshelfDto;
   showHoneypot?: boolean;
-  showChristmasTree?: boolean;
+  seasonalAccent?: SeasonalAccentId | null;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -115,7 +116,7 @@ export function ShareShelfDialog({
               <Bookshelf
                 forExport
                 showHoneypot={showHoneypot}
-                showChristmasTree={showChristmasTree}
+                seasonalAccent={seasonalAccent}
                 bookshelf={shelf}
                 onSelectBook={() => undefined}
               />

@@ -2422,3 +2422,474 @@
     transform: none !important;
   }
 }
+
+/* ==========================================================================
+   UPPER-RIGHT SEASONAL JANUARY GRUMPY CAT (Shown January 1 - January 31)
+   ========================================================================== */
+.january-cat-accent {
+  position: absolute;
+  top: -99px;
+  right: -8px;
+  width: 108px;
+  height: 112px;
+  z-index: 26;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.january-cat-accent[data-cabinet-style="modern"] {
+  right: -4px;
+}
+
+.january-cat-accent[data-closing="true"] {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.january-cat-controls {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 90px;
+  height: 98px;
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.january-cat-trigger {
+  position: absolute;
+  top: 8px;
+  left: 6px;
+  width: 76px;
+  height: 88px;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.january-cat-trigger:focus-visible {
+  outline: 2px solid #c88a2b;
+  outline-offset: 2px;
+}
+
+.january-cat-dismiss {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid rgba(239, 230, 216, 0.18);
+  background: rgba(28, 22, 17, 0.92);
+  color: #cbb698;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
+  cursor: pointer;
+  z-index: 3;
+  opacity: 0;
+  transform: scale(0.9);
+  pointer-events: none;
+  transition:
+    opacity 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.library-room[data-room-mode="light"] .january-cat-dismiss {
+  border-color: rgba(36, 29, 22, 0.14);
+  background: rgba(250, 247, 241, 0.94);
+  color: #5c4f40;
+  box-shadow: 0 2px 6px rgba(36, 29, 22, 0.1);
+}
+
+.january-cat-controls:hover .january-cat-dismiss,
+.january-cat-controls:focus-within .january-cat-dismiss {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.january-cat-dismiss:hover {
+  background: #2b221a;
+  border-color: rgba(239, 230, 216, 0.32);
+  color: #f6ead7;
+}
+
+.library-room[data-room-mode="light"] .january-cat-dismiss:hover {
+  background: #ffffff;
+  border-color: rgba(36, 29, 22, 0.28);
+  color: #231d17;
+}
+
+.january-cat-dismiss:active {
+  transform: scale(0.94);
+}
+
+.january-cat-dismiss:focus-visible {
+  outline: 2px solid #c88a2b;
+  outline-offset: 2px;
+}
+
+.january-cat-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.44));
+  transition: filter 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.library-room[data-room-mode="light"] .january-cat-svg {
+  filter: drop-shadow(0 5px 10px rgba(48, 34, 18, 0.2));
+}
+
+.january-cat-controls:hover ~ .january-cat-svg {
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.46)) brightness(1.03);
+}
+
+.library-room[data-room-mode="light"] .january-cat-controls:hover ~ .january-cat-svg {
+  filter: drop-shadow(0 5px 10px rgba(48, 34, 18, 0.22)) brightness(1.02);
+}
+
+.january-cat-body {
+  transform-box: fill-box;
+  transform-origin: 50% 96%;
+  animation: january-cat-settle 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes january-cat-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Idle Grinchy animations (heavy sigh, brooding head, side-eye, ear flicks, impatient tail) */
+.january-cat-accent .cat-eyes-closed,
+.january-cat-accent .cat-eyes-glare,
+.january-cat-accent .cat-grumpy-puff {
+  opacity: 0;
+}
+
+.january-cat-accent .cat-eyes-glare {
+  transition: opacity 110ms ease;
+}
+
+.january-cat-accent:not([data-static="true"]) .cat-torso-breath {
+  transform-box: view-box;
+  transform-origin: 54px 99px;
+  animation: cat-grumpy-breathe 4800ms ease-in-out infinite;
+}
+
+.january-cat-accent:not([data-static="true"]) .cat-head-group {
+  transform-box: view-box;
+  transform-origin: 43px 51px;
+  animation: cat-grumpy-head 9200ms ease-in-out infinite;
+}
+
+.january-cat-accent:not([data-static="true"]) .cat-ear-left {
+  transform-box: view-box;
+  transform-origin: 29px 27px;
+  animation: cat-ear-grump-l 8400ms ease-in-out infinite;
+}
+
+.january-cat-accent:not([data-static="true"]) .cat-ear-right {
+  transform-box: view-box;
+  transform-origin: 56px 27px;
+  animation: cat-ear-grump-r 6800ms ease-in-out infinite;
+}
+
+.january-cat-accent:not([data-static="true"]) .cat-pupils {
+  animation: cat-side-eye 7600ms ease-in-out infinite;
+}
+
+.january-cat-accent:not([data-static="true"]) .cat-eyes-open {
+  transform-box: view-box;
+  transform-origin: 43px 38px;
+  animation: cat-grumpy-blink 6400ms ease-in-out infinite;
+}
+
+.january-cat-accent:not([data-static="true"]) .cat-eyes-closed {
+  animation: cat-grumpy-lids 6400ms ease-in-out infinite;
+}
+
+.january-cat-accent:not([data-static="true"]) .cat-tail-group {
+  transform-box: view-box;
+  transform-origin: 82px 92px;
+  animation: cat-tail-impatient 5200ms cubic-bezier(0.32, 0.08, 0.24, 1) infinite;
+}
+
+.january-cat-accent:not([data-static="true"]) .cat-tail-tip {
+  transform-box: view-box;
+  transform-origin: 36px 97px;
+  animation: cat-tail-tip-flick 5200ms cubic-bezier(0.32, 0.08, 0.24, 1) infinite;
+}
+
+.january-cat-accent:not([data-static="true"]) .cat-whiskers-left {
+  transform-box: view-box;
+  transform-origin: 35px 44.5px;
+  animation: cat-whisker-l 6800ms ease-in-out infinite;
+}
+
+.january-cat-accent:not([data-static="true"]) .cat-whiskers-right {
+  transform-box: view-box;
+  transform-origin: 50.5px 44.5px;
+  animation: cat-whisker-r 6800ms ease-in-out infinite;
+}
+
+/* Click-to-disturb Grinch reaction: airplane-ears, narrowed glare, tail double-thump */
+.january-cat-accent[data-grumpy="true"]:not([data-static="true"]) .cat-head-group {
+  animation: cat-grinch-huff 2000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.january-cat-accent[data-grumpy="true"]:not([data-static="true"]) .cat-torso-breath {
+  animation: cat-grinch-bristle 2000ms ease-out forwards;
+}
+
+.january-cat-accent[data-grumpy="true"]:not([data-static="true"]) .cat-eyes-open,
+.january-cat-accent[data-grumpy="true"]:not([data-static="true"]) .cat-eyes-closed {
+  animation: none;
+  opacity: 0;
+}
+
+.january-cat-accent[data-grumpy="true"]:not([data-static="true"]) .cat-eyes-glare {
+  opacity: 1;
+}
+
+.january-cat-accent[data-grumpy="true"]:not([data-static="true"]) .cat-ear-left {
+  animation: cat-airplane-l 2000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.january-cat-accent[data-grumpy="true"]:not([data-static="true"]) .cat-ear-right {
+  animation: cat-airplane-r 2000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.january-cat-accent[data-grumpy="true"]:not([data-static="true"]) .cat-tail-group {
+  animation: cat-grinch-tail 2000ms cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+
+.january-cat-accent[data-grumpy="true"]:not([data-static="true"]) .cat-tail-tip {
+  animation: cat-grinch-tail-tip 2000ms cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+
+.january-cat-accent[data-grumpy="true"]:not([data-static="true"]) .cat-grumpy-puff {
+  animation: cat-grump-glyph-pop 2000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cat-grumpy-breathe {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  45% { transform: scaleY(1.018) scaleX(1.008); }
+  58% { transform: scaleY(0.994) scaleX(1.004); }
+}
+
+@keyframes cat-grumpy-head {
+  0%, 100% { transform: translateY(0.4px) rotate(0deg); }
+  24% { transform: translateY(0.8px) rotate(-1.6deg); }
+  52% { transform: translateY(0px) rotate(0.4deg); }
+  76% { transform: translateY(0.9px) rotate(1.1deg); }
+}
+
+@keyframes cat-ear-grump-l {
+  0%, 62%, 74%, 100% { transform: rotate(0deg); }
+  66% { transform: rotate(-6.5deg); }
+  70% { transform: rotate(-3.5deg); }
+}
+
+@keyframes cat-ear-grump-r {
+  0%, 82%, 100% { transform: rotate(0deg); }
+  86% { transform: rotate(10.5deg); }
+  89% { transform: rotate(-1.5deg); }
+  92% { transform: rotate(6.5deg); }
+}
+
+@keyframes cat-side-eye {
+  0%, 26%, 100% { transform: translateX(0px); }
+  33%, 54% { transform: translateX(-1.55px); }
+  61%, 74% { transform: translateX(0.45px); }
+  80% { transform: translateX(0px); }
+}
+
+@keyframes cat-grumpy-blink {
+  0%, 85%, 96%, 100% { transform: scaleY(1); opacity: 1; }
+  89%, 92% { transform: scaleY(0.1); opacity: 0; }
+}
+
+@keyframes cat-grumpy-lids {
+  0%, 86%, 95.5%, 100% { opacity: 0; }
+  89%, 92% { opacity: 1; }
+}
+
+@keyframes cat-tail-impatient {
+  0%, 54%, 100% { transform: rotate(0deg); }
+  62% { transform: rotate(4.2deg); }
+  69% { transform: rotate(-1.8deg); }
+  76% { transform: rotate(2.8deg); }
+  84% { transform: rotate(0deg); }
+}
+
+@keyframes cat-tail-tip-flick {
+  0%, 52%, 100% { transform: rotate(0deg) translateY(0px); }
+  60% { transform: rotate(9.5deg) translateY(-1.2px); }
+  67% { transform: rotate(-3.2deg) translateY(0.5px); }
+  74% { transform: rotate(6.5deg) translateY(-0.7px); }
+  84% { transform: rotate(0deg) translateY(0px); }
+}
+
+@keyframes cat-whisker-l {
+  0%, 82%, 100% { transform: rotate(0deg); }
+  87% { transform: rotate(-2.8deg); }
+  92% { transform: rotate(0.8deg); }
+}
+
+@keyframes cat-whisker-r {
+  0%, 82%, 100% { transform: rotate(0deg); }
+  87% { transform: rotate(2.8deg); }
+  92% { transform: rotate(-0.8deg); }
+}
+
+@keyframes cat-grinch-huff {
+  0% { transform: translateY(0.4px) rotate(0deg); }
+  12% { transform: translateY(2.2px) rotate(-3.4deg); }
+  22% { transform: translateY(2px) rotate(2.6deg); }
+  34% { transform: translateY(2.3px) rotate(-2.2deg); }
+  68% { transform: translateY(2px) rotate(-1.4deg); }
+  100% { transform: translateY(0.4px) rotate(0deg); }
+}
+
+@keyframes cat-grinch-bristle {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  14% { transform: scaleY(0.975) scaleX(1.028); }
+  40%, 66% { transform: scaleY(0.985) scaleX(1.018); }
+}
+
+@keyframes cat-airplane-l {
+  0%, 100% { transform: rotate(0deg); }
+  14%, 72% { transform: rotate(-16deg); }
+}
+
+@keyframes cat-airplane-r {
+  0%, 100% { transform: rotate(0deg); }
+  14%, 72% { transform: rotate(16deg); }
+}
+
+@keyframes cat-grinch-tail {
+  0%, 100% { transform: rotate(0deg); }
+  16% { transform: rotate(8.5deg); }
+  30% { transform: rotate(-3.8deg); }
+  46% { transform: rotate(7.2deg); }
+  62% { transform: rotate(-2.5deg); }
+  78% { transform: rotate(3.2deg); }
+}
+
+@keyframes cat-grinch-tail-tip {
+  0%, 100% { transform: rotate(0deg) translateY(0px); }
+  16% { transform: rotate(14deg) translateY(-1.8px); }
+  30% { transform: rotate(-5deg) translateY(0.8px); }
+  46% { transform: rotate(11deg) translateY(-1.4px); }
+  62% { transform: rotate(-3.5deg) translateY(0.5px); }
+}
+
+@keyframes cat-grump-glyph-pop {
+  0% { opacity: 0; transform: translateY(3px) scale(0.65); }
+  16% { opacity: 0.96; transform: translateY(-2px) scale(1.06); }
+  28% { opacity: 0.94; transform: translateY(-3px) scale(0.96); }
+  70% { opacity: 0.86; transform: translateY(-6px) scale(1); }
+  100% { opacity: 0; transform: translateY(-10px) scale(0.88); }
+}
+
+/* Settled static state for PNG exports */
+.january-cat-accent[data-static="true"] .january-cat-body,
+.january-cat-accent[data-static="true"] .cat-torso-breath,
+.january-cat-accent[data-static="true"] .cat-head-group,
+.january-cat-accent[data-static="true"] .cat-ear-left,
+.january-cat-accent[data-static="true"] .cat-ear-right,
+.january-cat-accent[data-static="true"] .cat-pupils,
+.january-cat-accent[data-static="true"] .cat-eyes-open,
+.january-cat-accent[data-static="true"] .cat-tail-group,
+.january-cat-accent[data-static="true"] .cat-tail-tip,
+.january-cat-accent[data-static="true"] .cat-whiskers-left,
+.january-cat-accent[data-static="true"] .cat-whiskers-right {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+.january-cat-accent[data-static="true"] .cat-eyes-closed,
+.january-cat-accent[data-static="true"] .cat-eyes-glare,
+.january-cat-accent[data-static="true"] .cat-grumpy-puff {
+  animation: none;
+  opacity: 0;
+}
+
+@media (max-width: 639px) {
+  .january-cat-accent {
+    top: -71px;
+    right: -4px;
+    width: 78px;
+    height: 80px;
+  }
+
+  .january-cat-accent[data-cabinet-style="modern"] {
+    right: -2px;
+  }
+
+  .january-cat-controls {
+    top: 4px;
+    right: 4px;
+    width: 68px;
+    height: 72px;
+  }
+
+  .january-cat-trigger {
+    top: 6px;
+    left: 4px;
+    width: 56px;
+    height: 64px;
+  }
+
+  .january-cat-dismiss {
+    top: 2px;
+    right: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .january-cat-body,
+  .january-cat-accent .cat-torso-breath,
+  .january-cat-accent .cat-head-group,
+  .january-cat-accent .cat-ear-left,
+  .january-cat-accent .cat-ear-right,
+  .january-cat-accent .cat-pupils,
+  .january-cat-accent .cat-eyes-open,
+  .january-cat-accent .cat-tail-group,
+  .january-cat-accent .cat-tail-tip,
+  .january-cat-accent .cat-whiskers-left,
+  .january-cat-accent .cat-whiskers-right {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .january-cat-accent .cat-eyes-closed,
+  .january-cat-accent .cat-grumpy-puff {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .january-cat-accent[data-grumpy="false"] .cat-eyes-open {
+    opacity: 1 !important;
+  }
+}

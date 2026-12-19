@@ -35,8 +35,8 @@ interface TopToolbarProps {
   onSeedSamples: () => void;
   honeypotHidden?: boolean;
   onShowHoneypot?: () => void;
-  christmasTreeHidden?: boolean;
-  onShowChristmasTree?: () => void;
+  seasonalAccentHiddenLabel?: string;
+  onShowSeasonalAccent?: () => void;
   onOpenAdminPanel?: () => void;
   onLogout: () => void;
 }
@@ -59,8 +59,8 @@ export function TopToolbar({
   onSeedSamples,
   honeypotHidden = false,
   onShowHoneypot,
-  christmasTreeHidden = false,
-  onShowChristmasTree,
+  seasonalAccentHiddenLabel,
+  onShowSeasonalAccent,
   onOpenAdminPanel,
   onLogout,
 }: TopToolbarProps) {
@@ -345,18 +345,18 @@ export function TopToolbar({
                     </button>
                   )}
 
-                  {christmasTreeHidden && onShowChristmasTree && viewMode === 'single' && (
+                  {seasonalAccentHiddenLabel && onShowSeasonalAccent && viewMode === 'single' && (
                     <button
                       type="button"
                       role="menuitem"
                       onClick={() => {
                         setMenuOpen(false);
-                        onShowChristmasTree();
+                        onShowSeasonalAccent();
                       }}
                       className={menuItemClass}
                     >
                       <Plus className="w-4 h-4 shrink-0 ui-text-muted" strokeWidth={1.5} />
-                      Show holiday tree
+                      {seasonalAccentHiddenLabel}
                     </button>
                   )}
 
