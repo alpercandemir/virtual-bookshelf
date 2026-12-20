@@ -17,7 +17,8 @@ export interface SeasonalAccentMeta {
  * `SeasonalAccentSlot` to rotate ornaments automatically each month.
  *
  * - December (11): Holiday Christmas tree (shown until January 1, 00:00 local time)
- * - January (0): Grumpy fluffy tuxedo cat (shown Jan 1 through Jan 31)
+ * - January (0): Grumpy fluffy tuxedo cat (shown starting Jan 1, and carries over
+ *   into subsequent months until another month has its own registered accent)
  */
 export const MONTHLY_SEASONAL_ACCENTS: Partial<Record<MonthIndex, SeasonalAccentMeta>> = {
   0: {
@@ -44,14 +45,20 @@ export function getNextMonthStartDate(now: Date = new Date()): Date {
 }
 
 /**
- * Returns the active seasonal accent for the given local date, or null
- * when no decoration is registered for that month yet.
+ * Returns the active seasonal accent for the given local date.
+ * If the current month has no registered accent, walks backwards through
+ * previous months to keep showing the most recently configured seasonal accent.
  */
 export function getActiveSeasonalAccent(
   now: Date = new Date()
 ): SeasonalAccentMeta | null {
-  const month = now.getMonth() as MonthIndex;
-  return MONTHLY_SEASONAL_ACCENTS[month] ?? null;
+  const startMonth = now.getMonth();
+  for (let offset = 0; offset < 12; offset += 1) {
+    const month = ((startMonth - offset + 12) % 12) as MonthIndex;
+    const accent = MONTHLY_SEASONAL_ACCENTS[month];
+    if (accent) return accent;
+  }
+  return null;
 }
 
 /**

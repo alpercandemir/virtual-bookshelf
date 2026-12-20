@@ -507,7 +507,7 @@ describe('Upper-left stoneware honeypot accent', () => {
 });
 
 describe('Monthly upper-right seasonal cornice decorations', () => {
-  it('shows the Christmas tree through 31 December, swaps to the grumpy January cat on 1 January, and hides when no month accent is registered', () => {
+  it('shows the Christmas tree through 31 December, swaps to the grumpy January cat on 1 January, and carries over the last configured accent for unregistered months', () => {
     expect(isChristmasTreeActive(new Date(2026, 11, 18, 19, 30, 0))).toBe(true);
     expect(isChristmasTreeActive(new Date(2026, 11, 31, 23, 59, 59, 999))).toBe(true);
     expect(getActiveSeasonalAccent(new Date(2026, 11, 31, 23, 59, 59, 999))?.id).toBe(
@@ -522,8 +522,16 @@ describe('Monthly upper-right seasonal cornice decorations', () => {
       'january-cat'
     );
 
-    expect(getActiveSeasonalAccent(new Date(2027, 1, 1, 0, 0, 0, 0))).toBeNull();
-    expect(getActiveSeasonalAccent(new Date(2027, 6, 15, 12, 0, 0, 0))).toBeNull();
+    // Unregistered months carry over the most recent seasonal accent (January cat)
+    expect(getActiveSeasonalAccent(new Date(2027, 1, 1, 0, 0, 0, 0))?.id).toBe(
+      'january-cat'
+    );
+    expect(getActiveSeasonalAccent(new Date(2027, 6, 15, 12, 0, 0, 0))?.id).toBe(
+      'january-cat'
+    );
+    expect(getActiveSeasonalAccent(new Date(2027, 10, 30, 23, 59, 59, 999))?.id).toBe(
+      'january-cat'
+    );
     expect(getActiveSeasonalAccent(new Date(2027, 11, 25, 12, 0, 0, 0))?.id).toBe(
       'christmas-tree'
     );
@@ -611,11 +619,11 @@ describe('Monthly upper-right seasonal cornice decorations', () => {
       expect(screen.queryByTestId('january-cat-trigger')).not.toBeInTheDocument();
       expect(screen.queryByTestId('january-cat-close-btn')).not.toBeInTheDocument();
 
-      // Months without a registered accent render nothing in the upper-right slot
+      // Unregistered months (e.g. February) keep displaying the previous month's accent
       vi.setSystemTime(new Date(2027, 1, 1, 0, 0, 0));
       rerender(<Bookshelf bookshelf={shelf} onSelectBook={vi.fn()} />);
       expect(screen.queryByTestId('bookshelf-christmas-tree')).not.toBeInTheDocument();
-      expect(screen.queryByTestId('bookshelf-january-cat')).not.toBeInTheDocument();
+      expect(screen.getByTestId('bookshelf-january-cat')).toBeVisible();
     } finally {
       vi.useRealTimers();
     }
