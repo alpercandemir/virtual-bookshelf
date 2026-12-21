@@ -507,7 +507,7 @@ describe('Upper-left stoneware honeypot accent', () => {
 });
 
 describe('Monthly upper-right seasonal cornice decorations', () => {
-  it('shows the Christmas tree through 31 December, swaps to the grumpy January cat on 1 January, and carries over the last configured accent for unregistered months', () => {
+  it('shows the Christmas tree through 31 December, swaps to the grumpy January cat on 1 January, the grumpy waffle on 1 February, and carries over the last configured accent for unregistered months', () => {
     expect(isChristmasTreeActive(new Date(2026, 11, 18, 19, 30, 0))).toBe(true);
     expect(isChristmasTreeActive(new Date(2026, 11, 31, 23, 59, 59, 999))).toBe(true);
     expect(getActiveSeasonalAccent(new Date(2026, 11, 31, 23, 59, 59, 999))?.id).toBe(
@@ -522,15 +522,23 @@ describe('Monthly upper-right seasonal cornice decorations', () => {
       'january-cat'
     );
 
-    // Unregistered months carry over the most recent seasonal accent (January cat)
+    // February has its own grumpy waffle from 1 February
     expect(getActiveSeasonalAccent(new Date(2027, 1, 1, 0, 0, 0, 0))?.id).toBe(
-      'january-cat'
+      'february-waffle'
+    );
+    expect(getActiveSeasonalAccent(new Date(2027, 1, 28, 23, 59, 59, 999))?.id).toBe(
+      'february-waffle'
+    );
+
+    // Unregistered months carry over the most recent seasonal accent (February waffle)
+    expect(getActiveSeasonalAccent(new Date(2027, 2, 1, 0, 0, 0, 0))?.id).toBe(
+      'february-waffle'
     );
     expect(getActiveSeasonalAccent(new Date(2027, 6, 15, 12, 0, 0, 0))?.id).toBe(
-      'january-cat'
+      'february-waffle'
     );
     expect(getActiveSeasonalAccent(new Date(2027, 10, 30, 23, 59, 59, 999))?.id).toBe(
-      'january-cat'
+      'february-waffle'
     );
     expect(getActiveSeasonalAccent(new Date(2027, 11, 25, 12, 0, 0, 0))?.id).toBe(
       'christmas-tree'
@@ -619,11 +627,53 @@ describe('Monthly upper-right seasonal cornice decorations', () => {
       expect(screen.queryByTestId('january-cat-trigger')).not.toBeInTheDocument();
       expect(screen.queryByTestId('january-cat-close-btn')).not.toBeInTheDocument();
 
-      // Unregistered months (e.g. February) keep displaying the previous month's accent
+      // Starting 1 February, the January cat is replaced by the grumpy February waffle
       vi.setSystemTime(new Date(2027, 1, 1, 0, 0, 0));
       rerender(<Bookshelf bookshelf={shelf} onSelectBook={vi.fn()} />);
       expect(screen.queryByTestId('bookshelf-christmas-tree')).not.toBeInTheDocument();
-      expect(screen.getByTestId('bookshelf-january-cat')).toBeVisible();
+      expect(screen.queryByTestId('bookshelf-january-cat')).not.toBeInTheDocument();
+      expect(screen.getByTestId('bookshelf-february-waffle')).toBeVisible();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('renders the February waffle, reacts to a disturb click, dismisses, and stays static in export', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2027, 1, 14, 9, 0, 0));
+      const shelf = makeBookshelf(3);
+      const onDismiss = vi.fn();
+
+      const { rerender } = render(
+        <Bookshelf bookshelf={shelf} onSelectBook={vi.fn()} onDismissSeasonalAccent={onDismiss} />
+      );
+
+      const waffle = screen.getByTestId('bookshelf-february-waffle');
+      expect(waffle).toBeVisible();
+      expect(waffle).toHaveAttribute('data-grumpy', 'false');
+      expect(waffle).not.toHaveAttribute('data-static');
+
+      // Clicking disturbs the waffle into its glare + steam huff, then it settles back
+      fireEvent.click(screen.getByTestId('february-waffle-trigger'));
+      expect(waffle).toHaveAttribute('data-grumpy', 'true');
+      act(() => {
+        vi.advanceTimersByTime(2100);
+      });
+      expect(waffle).toHaveAttribute('data-grumpy', 'false');
+
+      fireEvent.click(screen.getByTestId('february-waffle-close-btn'));
+      expect(waffle).toHaveAttribute('data-closing', 'true');
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+      expect(onDismiss).toHaveBeenCalledTimes(1);
+
+      rerender(<Bookshelf bookshelf={shelf} forExport onSelectBook={vi.fn()} />);
+      expect(screen.getByTestId('bookshelf-february-waffle')).toHaveAttribute('data-static', 'true');
+      expect(screen.getByTestId('bookshelf-february-waffle')).toHaveAttribute('data-grumpy', 'false');
+      expect(screen.queryByTestId('february-waffle-trigger')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('february-waffle-close-btn')).not.toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }

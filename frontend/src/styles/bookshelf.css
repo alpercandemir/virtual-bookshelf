@@ -2893,3 +2893,353 @@
     opacity: 1 !important;
   }
 }
+
+/* ==========================================================================
+   UPPER-RIGHT SEASONAL FEBRUARY GRUMPY WAFFLE (Shown February 1 - February 28/29)
+   ========================================================================== */
+.february-waffle-accent {
+  position: absolute;
+  top: -99px;
+  right: -8px;
+  width: 108px;
+  height: 112px;
+  z-index: 26;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.february-waffle-accent[data-cabinet-style="modern"] {
+  right: -4px;
+}
+
+.february-waffle-accent[data-closing="true"] {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.february-waffle-controls {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 90px;
+  height: 98px;
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.february-waffle-trigger {
+  position: absolute;
+  top: 10px;
+  left: 6px;
+  width: 80px;
+  height: 86px;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.february-waffle-trigger:focus-visible {
+  outline: 2px solid #c88a2b;
+  outline-offset: 2px;
+}
+
+.february-waffle-dismiss {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid rgba(239, 230, 216, 0.18);
+  background: rgba(28, 22, 17, 0.92);
+  color: #cbb698;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
+  cursor: pointer;
+  z-index: 3;
+  opacity: 0;
+  transform: scale(0.9);
+  pointer-events: none;
+  transition:
+    opacity 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.library-room[data-room-mode="light"] .february-waffle-dismiss {
+  border-color: rgba(36, 29, 22, 0.14);
+  background: rgba(250, 247, 241, 0.94);
+  color: #5c4f40;
+  box-shadow: 0 2px 6px rgba(36, 29, 22, 0.1);
+}
+
+.february-waffle-controls:hover .february-waffle-dismiss,
+.february-waffle-controls:focus-within .february-waffle-dismiss {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.february-waffle-dismiss:hover {
+  background: #2b221a;
+  border-color: rgba(239, 230, 216, 0.32);
+  color: #f6ead7;
+}
+
+.library-room[data-room-mode="light"] .february-waffle-dismiss:hover {
+  background: #ffffff;
+  border-color: rgba(36, 29, 22, 0.28);
+  color: #231d17;
+}
+
+.february-waffle-dismiss:active {
+  transform: scale(0.94);
+}
+
+.february-waffle-dismiss:focus-visible {
+  outline: 2px solid #c88a2b;
+  outline-offset: 2px;
+}
+
+.february-waffle-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.44));
+  transition: filter 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.library-room[data-room-mode="light"] .february-waffle-svg {
+  filter: drop-shadow(0 5px 10px rgba(48, 34, 18, 0.2));
+}
+
+.february-waffle-controls:hover ~ .february-waffle-svg {
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.46)) brightness(1.03);
+}
+
+.library-room[data-room-mode="light"] .february-waffle-controls:hover ~ .february-waffle-svg {
+  filter: drop-shadow(0 5px 10px rgba(48, 34, 18, 0.22)) brightness(1.02);
+}
+
+.february-waffle-body {
+  transform-box: fill-box;
+  transform-origin: 50% 96%;
+  animation: february-waffle-settle 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes february-waffle-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Idle grump: heavy sigh, side-eye, reluctant blink, creeping syrup drip */
+.february-waffle-accent .waffle-eyes-closed,
+.february-waffle-accent .waffle-eyes-glare,
+.february-waffle-accent .waffle-steam {
+  opacity: 0;
+}
+
+.february-waffle-accent .waffle-eyes-glare {
+  transition: opacity 110ms ease;
+}
+
+.february-waffle-accent:not([data-static="true"]) .waffle-figure {
+  transform-box: view-box;
+  transform-origin: 54px 99px;
+  animation: waffle-grumpy-sigh 5200ms ease-in-out infinite;
+}
+
+.february-waffle-accent:not([data-static="true"]) .waffle-pupils {
+  animation: waffle-side-eye 7600ms ease-in-out infinite;
+}
+
+.february-waffle-accent:not([data-static="true"]) .waffle-eyes-open {
+  transform-box: view-box;
+  transform-origin: 52px 60px;
+  animation: waffle-blink 6400ms ease-in-out infinite;
+}
+
+.february-waffle-accent:not([data-static="true"]) .waffle-eyes-closed {
+  animation: waffle-lids 6400ms ease-in-out infinite;
+}
+
+.february-waffle-accent:not([data-static="true"]) .waffle-brows {
+  transform-box: view-box;
+  transform-origin: 52px 54px;
+  animation: waffle-brow-twitch 8400ms ease-in-out infinite;
+}
+
+.february-waffle-accent:not([data-static="true"]) .waffle-syrup-drip {
+  transform-box: view-box;
+  transform-origin: 74.4px 42px;
+  animation: waffle-syrup-creep 9000ms ease-in-out infinite;
+}
+
+/* Click-to-disturb: shudder, narrowed glare, brows slam down, steam huff */
+.february-waffle-accent[data-grumpy="true"]:not([data-static="true"]) .waffle-figure {
+  animation: waffle-shudder 2000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.february-waffle-accent[data-grumpy="true"]:not([data-static="true"]) .waffle-eyes-open,
+.february-waffle-accent[data-grumpy="true"]:not([data-static="true"]) .waffle-eyes-closed {
+  animation: none;
+  opacity: 0;
+}
+
+.february-waffle-accent[data-grumpy="true"]:not([data-static="true"]) .waffle-eyes-glare {
+  opacity: 1;
+}
+
+.february-waffle-accent[data-grumpy="true"]:not([data-static="true"]) .waffle-brows {
+  animation: waffle-brow-slam 2000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.february-waffle-accent[data-grumpy="true"]:not([data-static="true"]) .waffle-steam {
+  animation: waffle-steam-huff 2000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes waffle-grumpy-sigh {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  45% { transform: scaleY(1.014) scaleX(1.006); }
+  58% { transform: scaleY(0.994) scaleX(1.004); }
+}
+
+@keyframes waffle-side-eye {
+  0%, 26%, 100% { transform: translateX(0px); }
+  33%, 54% { transform: translateX(-2.4px); }
+  61%, 74% { transform: translateX(0.8px); }
+  80% { transform: translateX(0px); }
+}
+
+@keyframes waffle-blink {
+  0%, 85%, 96%, 100% { transform: scaleY(1); opacity: 1; }
+  89%, 92% { transform: scaleY(0.1); opacity: 0; }
+}
+
+@keyframes waffle-lids {
+  0%, 86%, 95.5%, 100% { opacity: 0; }
+  89%, 92% { opacity: 1; }
+}
+
+@keyframes waffle-brow-twitch {
+  0%, 62%, 74%, 100% { transform: translateY(0px); }
+  66% { transform: translateY(1px); }
+  70% { transform: translateY(0.4px); }
+}
+
+@keyframes waffle-syrup-creep {
+  0% { transform: scaleY(0.35); }
+  70% { transform: scaleY(1); }
+  100% { transform: scaleY(1); }
+}
+
+@keyframes waffle-shudder {
+  0% { transform: translateX(0) rotate(0deg); }
+  10% { transform: translateX(-1.2px) rotate(-1.6deg); }
+  20% { transform: translateX(1.2px) rotate(1.4deg); }
+  30% { transform: translateX(-0.8px) rotate(-1deg); }
+  40% { transform: translateX(0.4px) rotate(0.5deg); }
+  55%, 100% { transform: translateX(0) rotate(0deg); }
+}
+
+@keyframes waffle-brow-slam {
+  0%, 100% { transform: translateY(0px); }
+  14%, 72% { transform: translateY(2.2px); }
+}
+
+@keyframes waffle-steam-huff {
+  0% { opacity: 0; transform: translateY(4px) scale(0.8); }
+  18% { opacity: 0.95; transform: translateY(0px) scale(1); }
+  70% { opacity: 0.7; transform: translateY(-5px) scale(1.04); }
+  100% { opacity: 0; transform: translateY(-10px) scale(1.06); }
+}
+
+/* Settled static state for PNG exports */
+.february-waffle-accent[data-static="true"] .february-waffle-body,
+.february-waffle-accent[data-static="true"] .waffle-figure,
+.february-waffle-accent[data-static="true"] .waffle-pupils,
+.february-waffle-accent[data-static="true"] .waffle-eyes-open,
+.february-waffle-accent[data-static="true"] .waffle-brows,
+.february-waffle-accent[data-static="true"] .waffle-syrup-drip {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+.february-waffle-accent[data-static="true"] .waffle-eyes-closed,
+.february-waffle-accent[data-static="true"] .waffle-eyes-glare,
+.february-waffle-accent[data-static="true"] .waffle-steam {
+  animation: none;
+  opacity: 0;
+}
+
+@media (max-width: 639px) {
+  .february-waffle-accent {
+    top: -71px;
+    right: -4px;
+    width: 78px;
+    height: 80px;
+  }
+
+  .february-waffle-accent[data-cabinet-style="modern"] {
+    right: -2px;
+  }
+
+  .february-waffle-controls {
+    top: 4px;
+    right: 4px;
+    width: 68px;
+    height: 72px;
+  }
+
+  .february-waffle-trigger {
+    top: 6px;
+    left: 4px;
+    width: 60px;
+    height: 64px;
+  }
+
+  .february-waffle-dismiss {
+    top: 2px;
+    right: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .february-waffle-body,
+  .february-waffle-accent .waffle-figure,
+  .february-waffle-accent .waffle-pupils,
+  .february-waffle-accent .waffle-eyes-open,
+  .february-waffle-accent .waffle-brows,
+  .february-waffle-accent .waffle-syrup-drip {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .february-waffle-accent .waffle-eyes-closed,
+  .february-waffle-accent .waffle-steam {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .february-waffle-accent[data-grumpy="false"] .waffle-eyes-open {
+    opacity: 1 !important;
+  }
+}
