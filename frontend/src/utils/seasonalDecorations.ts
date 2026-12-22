@@ -7,7 +7,8 @@ export type SeasonalAccentId =
   | 'january-cat'
   | 'february-waffle'
   | 'march-hedera'
-  | 'april-jug';
+  | 'april-jug'
+  | 'may-sandwich';
 
 export interface SeasonalAccentMeta {
   id: SeasonalAccentId;
@@ -26,6 +27,7 @@ export interface SeasonalAccentMeta {
  * - February (1): Grumpy golden waffle with a heart butter pat
  * - March (2): Potted Hedera with trailing ivy
  * - April (3): Cappadocia clay jug that releases hot air balloons
+ * - May (4): Ciabatta sandwich on a white plate
  */
 export const MONTHLY_SEASONAL_ACCENTS: Partial<Record<MonthIndex, SeasonalAccentMeta>> = {
   0: {
@@ -51,6 +53,12 @@ export const MONTHLY_SEASONAL_ACCENTS: Partial<Record<MonthIndex, SeasonalAccent
     monthIndex: 3,
     label: 'April jug',
     showMenuLabel: 'Show April jug',
+  },
+  4: {
+    id: 'may-sandwich',
+    monthIndex: 4,
+    label: 'May sandwich',
+    showMenuLabel: 'Show May sandwich',
   },
   11: {
     id: 'christmas-tree',
