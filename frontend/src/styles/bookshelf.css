@@ -3244,6 +3244,181 @@
   }
 }
 
+/* March Hedera · the pot sits on the crown, the runners follow the cabinet. */
+.march-hedera,
+.hedera-vines,
+.hedera-runners {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.march-hedera {
+  --bee-perch: 106px;
+  z-index: 25;
+}
+
+.march-hedera[data-closing] {
+  opacity: 0;
+}
+
+.hedera-planter {
+  position: absolute;
+  width: 128px;
+  height: 92px;
+  right: -10px;
+  bottom: 100%;
+  pointer-events: auto;
+}
+
+.hedera-pot {
+  width: 100%;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 4px rgb(27 14 5 / 38%));
+}
+
+.hedera-trigger {
+  position: absolute;
+  inset: 3% 7% 0;
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 12px;
+}
+
+.hedera-dismiss {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 1px solid var(--ui-panel-border);
+  background: var(--ui-panel);
+  color: var(--ui-text-primary);
+  cursor: pointer;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+
+.hedera-planter:is(:hover, :has(:focus-visible)) .hedera-dismiss {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hedera-planter button:focus-visible {
+  outline: 2px solid #c88a2b;
+  outline-offset: 2px;
+}
+
+.hedera-runners {
+  overflow: visible;
+  filter: drop-shadow(1px 3px 2px rgb(18 13 5 / 52%));
+}
+
+[data-blooming] .hedera-blossoms {
+  opacity: 1;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.hedera-bee {
+  position: absolute;
+  bottom: 100%;
+  left: calc(100% - var(--bee-perch));
+  width: 36px;
+  transform: translate(-50%, -56px) rotate(14deg);
+  filter: drop-shadow(0 0 2px rgb(255 223 132 / 55%)) drop-shadow(0 2px 2px rgb(20 12 4 / 35%));
+}
+
+@media (min-width: 640px) {
+  /* Use the stage padding before clipping the 720px cabinet and its two 24px gutters. */
+  .bookshelf-stage:not([data-export]):has(.march-hedera) {
+    padding-inline: clamp(0px, (100% - 768px) / 2, 1.5rem);
+  }
+}
+
+@media (max-width: 639px) {
+  .march-hedera {
+    --bee-perch: 80px;
+  }
+
+  .hedera-bee {
+    width: 27px;
+    transform: translate(-50%, -40px) rotate(14deg);
+  }
+
+  .hedera-planter {
+    width: 96px;
+    height: 69px;
+    right: -7.5px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .march-hedera {
+    transition: opacity 180ms ease-out;
+  }
+
+  .hedera-foliage {
+    transform-origin: 65px 49px;
+    transition: transform 320ms ease-out;
+  }
+
+  .hedera-planter:is(:hover, :has(:focus-visible)) .hedera-foliage {
+    transform: rotate(-2deg);
+  }
+
+  .hedera-runners[data-growing] .hedera-stem {
+    stroke-dasharray: 1;
+    animation: hedera-trail linear backwards;
+  }
+
+  .hedera-runners[data-growing] .hedera-leaf,
+  [data-blooming] .hedera-blossoms {
+    animation: hedera-unfurl 420ms cubic-bezier(.19,.78,.28,1.32) backwards;
+  }
+
+  .hedera-bee {
+    animation: hedera-visit 2.6s ease-in-out;
+  }
+
+  .hedera-wings {
+    transform-origin: 20px 17px;
+    animation: hedera-buzz 85ms ease-in-out 32 alternate;
+  }
+}
+
+@keyframes hedera-trail {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes hedera-unfurl {
+  from { transform: scale(0) rotate(-38deg); }
+  to { transform: scale(1) rotate(0); }
+}
+
+@keyframes hedera-visit {
+  0% { left: 35px; opacity: 0; transform: translate(-50%, -65%) scale(.3); }
+  10% { opacity: 1; }
+  26% { transform: translate(-50%, -215%) rotate(-16deg); }
+  50% { transform: translate(-50%, -98%) rotate(18deg); }
+  76% { transform: translate(-50%, -220%) rotate(-12deg); }
+  100% { left: calc(100% - var(--bee-perch)); }
+}
+
+@keyframes hedera-buzz {
+  to { transform: scaleY(.34) rotate(-22deg); }
+}
+
 /* April · Cappadocia jug */
 .april-jug {
   position: absolute;
