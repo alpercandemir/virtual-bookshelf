@@ -507,7 +507,7 @@ describe('Upper-left stoneware honeypot accent', () => {
 });
 
 describe('Monthly upper-right seasonal cornice decorations', () => {
-  it('shows the Christmas tree through 31 December, swaps to the grumpy January cat on 1 January, the grumpy waffle on 1 February, and carries over the last configured accent for unregistered months', () => {
+  it('rotates at local month boundaries and keeps the latest decoration for unregistered months', () => {
     expect(isChristmasTreeActive(new Date(2026, 11, 18, 19, 30, 0))).toBe(true);
     expect(isChristmasTreeActive(new Date(2026, 11, 31, 23, 59, 59, 999))).toBe(true);
     expect(getActiveSeasonalAccent(new Date(2026, 11, 31, 23, 59, 59, 999))?.id).toBe(
@@ -530,19 +530,59 @@ describe('Monthly upper-right seasonal cornice decorations', () => {
       'february-waffle'
     );
 
-    // Unregistered months carry over the most recent seasonal accent (February waffle)
     expect(getActiveSeasonalAccent(new Date(2027, 2, 1, 0, 0, 0, 0))?.id).toBe(
       'february-waffle'
     );
+    expect(getActiveSeasonalAccent(new Date(2027, 3, 1))).toMatchObject({
+      id: 'april-jug',
+      showMenuLabel: 'Show April jug',
+    });
+    // Unregistered months carry over the most recent seasonal accent.
     expect(getActiveSeasonalAccent(new Date(2027, 6, 15, 12, 0, 0, 0))?.id).toBe(
-      'february-waffle'
+      'april-jug'
     );
     expect(getActiveSeasonalAccent(new Date(2027, 10, 30, 23, 59, 59, 999))?.id).toBe(
-      'february-waffle'
+      'april-jug'
     );
     expect(getActiveSeasonalAccent(new Date(2027, 11, 25, 12, 0, 0, 0))?.id).toBe(
       'christmas-tree'
     );
+  });
+
+  it('replays the April jug flight, exports the still jug and supports dismissal', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2027, 3, 18));
+      const onDismiss = vi.fn();
+      const props = { bookshelf: makeBookshelf(3), onSelectBook: vi.fn(), onDismissSeasonalAccent: onDismiss };
+      const { rerender } = render(<Bookshelf {...props} />);
+      const jug = screen.getByTestId('bookshelf-april-jug');
+      const launch = within(jug).getByRole('button', { name: /Release hot air balloons/ });
+      expect(jug.querySelector('.april-balloons')).toBeNull();
+
+      fireEvent.click(launch);
+      expect(jug.querySelector('.april-balloons')).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(3000));
+      fireEvent.click(launch);
+      act(() => vi.advanceTimersByTime(2000));
+      expect(jug.querySelector('.april-balloons')).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(3000));
+      expect(jug.querySelector('.april-balloons')).toBeNull();
+
+      fireEvent.click(launch);
+      rerender(<Bookshelf {...props} forExport />);
+      expect(jug).toHaveAttribute('data-static', 'true');
+      expect(jug.querySelector('.april-jug-vessel')).toBeInTheDocument();
+      expect(jug.querySelector('.april-balloons')).toBeNull();
+      expect(within(jug).queryByRole('button')).toBeNull();
+
+      rerender(<Bookshelf {...props} />);
+      fireEvent.click(within(jug).getByRole('button', { name: 'Hide April jug' }));
+      act(() => vi.advanceTimersByTime(200));
+      expect(onDismiss).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('renders the December Christmas tree, toggles lights, dismisses, stays static in export, and swaps to the January cat on 1 January', async () => {
