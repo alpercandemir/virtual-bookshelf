@@ -1,26 +1,40 @@
+import { randomUUID } from 'node:crypto';
 import { promises as files } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+
+async function createReader(request: APIRequestContext, { seedSamples = false } = {}) {
+  // The request fixture has its own cookie jar. The browser stays signed out.
+  const admin = await request.post('/api/auth/login', {
+    data: { username: 'admin', password: process.env.E2E_ADMIN_PASSWORD },
+  });
+  await expect(admin).toBeOK();
+  const reader = { username: 'reader_' + randomUUID().slice(0, 16), password: randomUUID() };
+  const created = await request.post('/api/admin/users', { data: { ...reader, seedSamples } });
+  await expect(created).toBeOK();
+  expect((await created.json()).user).toMatchObject({ username: reader.username, isAdmin: false });
+  return reader;
+}
+
+async function signIn(page: Page, reader: { username: string; password: string }) {
+  await page.goto('/');
+  await page.getByLabel('Username').fill(reader.username);
+  await page.getByLabel('Password').fill(reader.password);
+  await page.getByRole('button', { name: 'Enter My Library' }).click();
+  await expect(page.getByTestId('bookshelf-cabinet')).toBeVisible();
+}
 
 test.describe('The Virtual Bookshelf — Primary E2E User Flows', () => {
-  test('full lifecycle: register, customize shelf, search/manual add, inspect 3D cover, reorder & persist across reload, remove, logout/login', async ({
+  test('full lifecycle: sign in, customize shelf, search/manual add, inspect 3D cover, reorder & persist across reload, remove, logout/login', async ({
     page,
-    browserName,
+    request,
   }, testInfo) => {
     const isMobile = testInfo.project.name === 'mobile-viewport';
-    const username = `e2e_${browserName}_${isMobile ? 'm' : 'd'}_${Date.now()}`;
-    const password = 'LibraryPassword123';
 
-    await page.goto('/');
+    // 1. Sign in to a fresh reader account stocked with curated classics.
+    const reader = await createReader(request, { seedSamples: true });
+    await signIn(page, reader);
 
-    // 1. Register a fresh isolated account (with curated classics)
-    await page.getByRole('button', { name: 'Create Account' }).click();
-    await page.getByLabel('Username').fill(username);
-    await page.getByLabel('Password').fill(password);
-    await page.getByRole('button', { name: 'Create My Bookshelf' }).click();
-
-    // Bookshelf renders as physical cabinet with books
     const cabinet = page.getByTestId('bookshelf-cabinet');
-    await expect(cabinet).toBeVisible();
     await expect(cabinet).toHaveAttribute('data-theme', 'walnut');
 
     // Verify books have distinct heights/widths on the shelf
@@ -53,6 +67,7 @@ test.describe('The Virtual Bookshelf — Primary E2E User Flows', () => {
     await page.getByRole('button', { name: /European Oak/i }).click();
     await page.getByRole('button', { name: '4', exact: true }).click();
     await page.getByRole('button', { name: 'Apply Changes' }).click();
+    await expect(page.getByRole('dialog', { name: 'Customize Bookshelf' })).toBeHidden();
 
     await expect(cabinet).toHaveAttribute('data-theme', 'oak');
     await page.reload();
@@ -89,12 +104,11 @@ test.describe('The Virtual Bookshelf — Primary E2E User Flows', () => {
     await select.selectOption(destCompId);
     await modal.getByRole('button', { name: 'Return to Shelf' }).click();
 
-    // Verify new compartment placement survives full page reload!
+    // Wait for the saved move to render before testing persistence across reload.
+    const movedBook = page.getByTestId(`compartment-${destCompId}`).locator(addedSpine);
+    await expect(movedBook).toBeVisible();
     await page.reload();
-    const destCompartment = page.getByTestId(`compartment-${destCompId}`);
-    await expect(
-      destCompartment.locator('button[aria-label^="The Library of Babel by Jorge Luis Borges"]')
-    ).toBeVisible();
+    await expect(movedBook).toBeVisible();
 
     // 5. Drag-and-drop reorder within Shelf 1 (drag Moby-Dick before Dune) & verify survives reload
     const firstComp = page.locator('[data-testid^="compartment-"]').first();
@@ -105,15 +119,13 @@ test.describe('The Virtual Bookshelf — Primary E2E User Flows', () => {
 
     const sourceEl = firstComp.locator('.book-slot').nth(1).locator('button');
     const targetEl = firstComp.locator('.book-slot').nth(0).locator('button');
-    const srcBox = await sourceEl.boundingBox();
-    const tgtBox = await targetEl.boundingBox();
-    if (srcBox && tgtBox) {
-      await page.mouse.move(srcBox.x + srcBox.width / 2, srcBox.y + srcBox.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(tgtBox.x + 4, tgtBox.y + tgtBox.height / 2, { steps: 12 });
-      await page.mouse.up();
-      await page.waitForTimeout(450);
-    }
+    await sourceEl.hover();
+    const tgtBox = (await targetEl.boundingBox())!;
+    await page.mouse.down();
+    await page.mouse.move(tgtBox.x + 4, tgtBox.y + tgtBox.height / 2, { steps: 12 });
+    const reordered = page.waitForResponse('**/api/bookshelf/books/reorder');
+    await page.mouse.up();
+    expect((await reordered).ok()).toBe(true);
 
     await page.reload();
     await expect(
@@ -156,25 +168,16 @@ test.describe('The Virtual Bookshelf — Primary E2E User Flows', () => {
     await page.getByTestId('logout-btn').click();
     await expect(page.getByRole('button', { name: 'Enter My Library' })).toBeVisible();
 
-    await page.getByLabel('Username').fill(username);
-    await page.getByLabel('Password').fill(password);
-    await page.getByRole('button', { name: 'Enter My Library' }).click();
+    await signIn(page, reader);
     await expect(page.getByTestId('bookshelf-cabinet')).toHaveAttribute('data-theme', 'oak');
   });
 
   test('auto-arranges the whole bookshelf by author last name across compartments and persists across reload', async ({
     page,
-    browserName,
+    request,
   }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile-viewport', 'Desktop sorting flow');
-    const username = `e2e_sort_${browserName}_${Date.now()}`;
-
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Create Account' }).click();
-    await page.getByLabel('Username').fill(username);
-    await page.getByLabel('Password').fill('LibraryPassword123');
-    await page.getByRole('button', { name: 'Create My Bookshelf' }).click();
-    await expect(page.getByTestId('bookshelf-cabinet')).toBeVisible();
+    await signIn(page, await createReader(request, { seedSamples: true }));
 
     await page.getByTestId('open-customizer-btn').click();
     await page.getByTestId('sort-shelf-author-last-name').click();
@@ -206,9 +209,8 @@ test.describe('The Virtual Bookshelf — Primary E2E User Flows', () => {
   });
 });
 
-test('reviews a two-row import, shares a shelf, and restores a backup on mobile', async ({ page }, testInfo) => {
+test('reviews a two-row import, shares a shelf, and restores a backup on mobile', async ({ page, request }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile-viewport', 'Mobile workflow');
-  const username = `e2e_scan_${Date.now()}`;
   await page.route('**/api/books/scan-shelf/status', (route) =>
     route.fulfill({ json: { enabled: true, model: 'test' } })
   );
@@ -227,12 +229,7 @@ test('reviews a two-row import, shares a shelf, and restores a backup on mobile'
     },
   }));
 
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Create Account' }).click();
-  await page.getByLabel('Username').fill(username);
-  await page.getByLabel('Password').fill('LibraryPassword123');
-  await page.getByLabel('Stock with classic sample editions').uncheck();
-  await page.getByRole('button', { name: 'Create My Bookshelf' }).click();
+  await signIn(page, await createReader(request));
 
   await page.getByTestId('open-search-btn').click();
   await page.getByTestId('scan-photo-tab-btn').click();
@@ -289,17 +286,9 @@ test('reviews a two-row import, shares a shelf, and restores a backup on mobile'
   expect((await library.json()).bookshelves).toHaveLength(2);
 });
 
-test('hides a cleared shelf section name after saving and reloading', async ({ page }, testInfo) => {
+test('hides a cleared shelf section name after saving and reloading', async ({ page, request }, testInfo) => {
   const phone = testInfo.project.name === 'mobile-viewport';
-  const registration = await page.request.post('/api/auth/register', {
-    data: {
-      username: `label_${phone ? 'phone' : 'desktop'}_${Date.now()}`,
-      password: 'LibraryPassword123',
-      seedSamples: false,
-    },
-  });
-  expect(registration.ok()).toBe(true);
-  await page.goto('/');
+  await signIn(page, await createReader(request));
 
   const cabinet = page.getByTestId('bookshelf-cabinet');
   const plaques = cabinet.locator('.shelf-brass-plaque:visible');
@@ -333,13 +322,10 @@ test('hides a cleared shelf section name after saving and reloading', async ({ p
   }
 });
 
-test('locates a book across bookcases and opens details separately', async ({ page }, testInfo) => {
+test('locates a book across bookcases and opens details separately', async ({ page, request }, testInfo) => {
   const phone = testInfo.project.name === 'mobile-viewport';
-  const username = 'browse_' + (phone ? 'phone_' : 'desktop_') + Date.now();
-  const registration = await page.request.post('/api/auth/register', {
-    data: { username, password: 'LibraryPassword123', seedSamples: false },
-  });
-  expect(registration.ok()).toBe(true);
+  const reader = await createReader(request);
+  await expect(await page.request.post('/api/auth/login', { data: reader })).toBeOK();
   const creation = await page.request.post('/api/bookshelves', {
     data: { name: 'Living room', seedSamples: true },
   });
