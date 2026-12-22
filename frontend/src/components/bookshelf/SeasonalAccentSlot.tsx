@@ -6,6 +6,7 @@ import { ChristmasTreeAccent } from './ChristmasTreeAccent';
 import { FebruaryWaffleAccent } from './FebruaryWaffleAccent';
 import { JanuaryCatAccent } from './JanuaryCatAccent';
 import { MarchHederaAccent } from './MarchHederaAccent';
+import { MaySandwichAccent } from './MaySandwichAccent';
 
 interface SeasonalAccentSlotProps {
   accentId: SeasonalAccentId;
@@ -61,6 +62,14 @@ export function SeasonalAccentSlot({
     case 'april-jug':
       return (
         <AprilJugAccent
+          cabinetStyle={cabinetStyle}
+          forExport={forExport}
+          onDismiss={onDismiss}
+        />
+      );
+    case 'may-sandwich':
+      return (
+        <MaySandwichAccent
           cabinetStyle={cabinetStyle}
           forExport={forExport}
           onDismiss={onDismiss}

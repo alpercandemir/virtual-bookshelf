@@ -544,16 +544,58 @@ describe('Monthly upper-right seasonal cornice decorations', () => {
       id: 'april-jug',
       showMenuLabel: 'Show April jug',
     });
+    expect(getActiveSeasonalAccent(new Date(2027, 3, 30, 23, 59, 59, 999))?.id).toBe('april-jug');
+    expect(getActiveSeasonalAccent(new Date(2027, 4, 1))).toMatchObject({
+      id: 'may-sandwich',
+      showMenuLabel: 'Show May sandwich',
+    });
     // Unregistered months carry over the most recent seasonal accent.
     expect(getActiveSeasonalAccent(new Date(2027, 6, 15, 12, 0, 0, 0))?.id).toBe(
-      'april-jug'
+      'may-sandwich'
     );
     expect(getActiveSeasonalAccent(new Date(2027, 10, 30, 23, 59, 59, 999))?.id).toBe(
-      'april-jug'
+      'may-sandwich'
     );
     expect(getActiveSeasonalAccent(new Date(2027, 11, 25, 12, 0, 0, 0))?.id).toBe(
       'christmas-tree'
     );
+  });
+
+  it('serves a fresh May sandwich after three bites or a pause and always exports it whole', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2027, 4, 15));
+      const props = { bookshelf: makeBookshelf(3), onSelectBook: vi.fn() };
+      const { rerender } = render(<Bookshelf {...props} />);
+      const plate = screen.getByTestId('bookshelf-may-sandwich');
+      const bite = within(plate).getByRole('button', { name: 'Take a bite of the May sandwich' });
+      const status = within(plate).getByRole('status');
+      fireEvent.click(bite);
+      expect(status).toHaveTextContent('Two bites left');
+      act(() => vi.advanceTimersByTime(3000));
+      fireEvent.click(bite);
+      act(() => vi.advanceTimersByTime(1500));
+      expect(status).toHaveTextContent('One bite left');
+      fireEvent.click(bite);
+      expect(plate.querySelector('.may-ciabatta')).toBeNull();
+      expect(plate.querySelector('.may-heart')).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(1600));
+      expect(plate.querySelector('.may-ciabatta')).toBeInTheDocument();
+      expect(plate.querySelector('.may-crumb')).toBeNull();
+
+      fireEvent.click(bite);
+      act(() => vi.advanceTimersByTime(4000));
+      expect(status).toHaveTextContent('A fresh sandwich');
+      fireEvent.click(bite);
+      expect(plate.querySelector('.may-crumb')).toBeInTheDocument();
+      rerender(<Bookshelf {...props} forExport />);
+      expect(plate).toHaveAttribute('data-static', 'true');
+      expect(plate.querySelector('.may-ciabatta')).toBeInTheDocument();
+      expect(plate.querySelector('.may-crumb')).toBeNull();
+      expect(within(plate).queryByRole('button')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('replays the April jug flight, exports the still jug and supports dismissal', () => {
