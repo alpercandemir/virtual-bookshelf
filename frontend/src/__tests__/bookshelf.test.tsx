@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { act, render, renderHook, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import {
   resolvePhysicalDimensions,
   type BookshelfDto,
@@ -14,6 +14,7 @@ import { ApiError } from '../api/client';
 import {
   getActiveSeasonalAccent,
   isChristmasTreeActive,
+  useActiveSeasonalAccent,
 } from '../utils/seasonalDecorations';
 
 function makeShelfBook(
@@ -559,6 +560,42 @@ describe('Monthly upper-right seasonal cornice decorations', () => {
     expect(getActiveSeasonalAccent(new Date(2027, 11, 25, 12, 0, 0, 0))?.id).toBe(
       'christmas-tree'
     );
+  });
+
+  it('switches an open shelf to the cake for January 24 through 27 each year, at local midnight', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2027, 0, 23, 23, 59, 59, 999));
+      const { result, unmount } = renderHook(useActiveSeasonalAccent);
+      expect(result.current?.id).toBe('january-cat');
+      act(() => vi.advanceTimersByTime(1));
+      expect(result.current?.id).toBe('birthday-cake');
+      act(() => vi.advanceTimersByTime(4 * 24 * 60 * 60 * 1000 - 1));
+      expect(result.current?.id).toBe('birthday-cake');
+      act(() => vi.advanceTimersByTime(1));
+      expect(result.current?.id).toBe('january-cat');
+      unmount();
+
+      for (const day of [24, 25, 26, 27]) {
+        expect(getActiveSeasonalAccent(new Date(2028, 0, day))?.id).toBe('birthday-cake');
+      }
+      expect(getActiveSeasonalAccent(new Date(2028, 1, 24))?.id).toBe('february-waffle');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('exports lit birthday candles even after a wish, without smoke, heart or controls', () => {
+    const props = { bookshelf: makeBookshelf(3), onSelectBook: vi.fn(), seasonalAccent: 'birthday-cake' as const };
+    const { rerender } = render(<Bookshelf {...props} />);
+    const cake = screen.getByTestId('bookshelf-birthday-cake');
+    fireEvent.click(within(cake).getByRole('button', { name: 'Blow out the birthday candles' }));
+    expect(cake.querySelector('.cake-wish')).toBeInTheDocument();
+    rerender(<Bookshelf {...props} forExport />);
+    expect(cake).toHaveAttribute('data-static', 'true');
+    expect(cake.querySelectorAll('.cake-flame')).toHaveLength(3);
+    expect(cake.querySelector('[data-blown-out], .cake-smoke, .cake-wish')).toBeNull();
+    expect(within(cake).queryByRole('button')).toBeNull();
   });
 
   it('serves a fresh May sandwich after three bites or a pause and always exports it whole', () => {

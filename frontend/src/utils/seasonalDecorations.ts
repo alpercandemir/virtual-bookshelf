@@ -5,6 +5,7 @@ export type MonthIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 export type SeasonalAccentId =
   | 'christmas-tree'
   | 'january-cat'
+  | 'birthday-cake'
   | 'february-waffle'
   | 'march-hedera'
   | 'april-jug'
@@ -23,7 +24,7 @@ export interface SeasonalAccentMeta {
  * `SeasonalAccentSlot` to rotate ornaments automatically each month.
  *
  * - December (11): Holiday Christmas tree (shown until January 1, 00:00 local time)
- * - January (0): Grumpy fluffy tuxedo cat (shown starting Jan 1)
+ * - January (0): Grumpy fluffy tuxedo cat, except for the birthday cake on Jan 24–27
  * - February (1): Grumpy golden waffle with a heart butter pat
  * - March (2): Potted Hedera with trailing ivy
  * - April (3): Cappadocia clay jug that releases hot air balloons
@@ -68,14 +69,12 @@ export const MONTHLY_SEASONAL_ACCENTS: Partial<Record<MonthIndex, SeasonalAccent
   },
 };
 
-const MAX_SCHEDULE_DELAY_MS = 24 * 60 * 60 * 1000;
-
-/**
- * Returns local midnight on the 1st of the following calendar month.
- */
-export function getNextMonthStartDate(now: Date = new Date()): Date {
-  return new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0);
-}
+const BIRTHDAY_CAKE: SeasonalAccentMeta = {
+  id: 'birthday-cake',
+  monthIndex: 0,
+  label: 'Birthday cake',
+  showMenuLabel: 'Show birthday cake',
+};
 
 /**
  * Returns the active seasonal accent for the given local date.
@@ -86,6 +85,10 @@ export function getActiveSeasonalAccent(
   now: Date = new Date()
 ): SeasonalAccentMeta | null {
   const startMonth = now.getMonth();
+  if (startMonth === BIRTHDAY_CAKE.monthIndex && now.getDate() >= 24 && now.getDate() <= 27) {
+    return BIRTHDAY_CAKE;
+  }
+
   for (let offset = 0; offset < 12; offset += 1) {
     const month = ((startMonth - offset + 12) % 12) as MonthIndex;
     const accent = MONTHLY_SEASONAL_ACCENTS[month];
@@ -103,8 +106,8 @@ export function isChristmasTreeActive(now: Date = new Date()): boolean {
 }
 
 /**
- * Tracks the currently active monthly seasonal decoration, automatically
- * transitioning when the local clock crosses a month boundary (e.g. Dec 31 -> Jan 1).
+ * Check each local midnight so both special dates and monthly changes work
+ * on a shelf left open, including across daylight saving changes.
  */
 export function useActiveSeasonalAccent(): SeasonalAccentMeta | null {
   const [accent, setAccent] = useState<SeasonalAccentMeta | null>(() =>
@@ -124,10 +127,8 @@ export function useActiveSeasonalAccent(): SeasonalAccentMeta | null {
         timerId = undefined;
       }
 
-      const remainingMs = getNextMonthStartDate(now).getTime() - now.getTime();
-      if (remainingMs > 0 && remainingMs <= MAX_SCHEDULE_DELAY_MS) {
-        timerId = window.setTimeout(scheduleAndSync, remainingMs + 50);
-      }
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      timerId = window.setTimeout(scheduleAndSync, midnight.getTime() - now.getTime());
     };
 
     scheduleAndSync();

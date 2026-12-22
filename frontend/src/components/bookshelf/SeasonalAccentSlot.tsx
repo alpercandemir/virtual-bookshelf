@@ -2,6 +2,7 @@ import React from 'react';
 import type { CabinetStyle } from '@bookshelf/shared';
 import type { SeasonalAccentId } from '../../utils/seasonalDecorations';
 import { AprilJugAccent } from './AprilJugAccent';
+import { BirthdayCakeAccent } from './BirthdayCakeAccent';
 import { ChristmasTreeAccent } from './ChristmasTreeAccent';
 import { FebruaryWaffleAccent } from './FebruaryWaffleAccent';
 import { JanuaryCatAccent } from './JanuaryCatAccent';
@@ -38,6 +39,14 @@ export function SeasonalAccentSlot({
     case 'january-cat':
       return (
         <JanuaryCatAccent
+          cabinetStyle={cabinetStyle}
+          forExport={forExport}
+          onDismiss={onDismiss}
+        />
+      );
+    case 'birthday-cake':
+      return (
+        <BirthdayCakeAccent
           cabinetStyle={cabinetStyle}
           forExport={forExport}
           onDismiss={onDismiss}
