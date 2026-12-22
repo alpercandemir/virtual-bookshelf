@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react';
 
 export type MonthIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 
-export type SeasonalAccentId = 'christmas-tree' | 'january-cat' | 'february-waffle';
+export type SeasonalAccentId =
+  | 'christmas-tree'
+  | 'january-cat'
+  | 'february-waffle'
+  | 'april-jug';
 
 export interface SeasonalAccentMeta {
   id: SeasonalAccentId;
@@ -18,9 +22,8 @@ export interface SeasonalAccentMeta {
  *
  * - December (11): Holiday Christmas tree (shown until January 1, 00:00 local time)
  * - January (0): Grumpy fluffy tuxedo cat (shown starting Jan 1)
- * - February (1): Grumpy golden waffle with a heart butter pat (shown starting
- *   Feb 1, and carries over into subsequent months until another month has its
- *   own registered accent)
+ * - February (1): Grumpy golden waffle with a heart butter pat
+ * - April (3): Cappadocia clay jug that releases hot air balloons
  */
 export const MONTHLY_SEASONAL_ACCENTS: Partial<Record<MonthIndex, SeasonalAccentMeta>> = {
   0: {
@@ -34,6 +37,12 @@ export const MONTHLY_SEASONAL_ACCENTS: Partial<Record<MonthIndex, SeasonalAccent
     monthIndex: 1,
     label: 'February waffle',
     showMenuLabel: 'Show February waffle',
+  },
+  3: {
+    id: 'april-jug',
+    monthIndex: 3,
+    label: 'April jug',
+    showMenuLabel: 'Show April jug',
   },
   11: {
     id: 'christmas-tree',

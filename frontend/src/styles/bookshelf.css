@@ -3243,3 +3243,162 @@
     opacity: 1 !important;
   }
 }
+
+/* April · Cappadocia jug */
+.april-jug {
+  position: absolute;
+  z-index: 26;
+  right: -6px;
+  top: -93px;
+  width: 100px;
+  user-select: none;
+}
+
+.april-jug[data-cabinet-style="modern"] {
+  right: -2px;
+}
+
+.april-jug:is([data-static], [data-closing]) {
+  pointer-events: none;
+}
+
+.april-jug[data-closing] {
+  opacity: 0;
+}
+
+.april-jug > svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(1px 4px 4px rgb(31 14 6 / 32%));
+}
+
+.april-jug-trigger {
+  position: absolute;
+  inset: 6% 24% 5%;
+  min-width: 44px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.april-jug-dismiss {
+  position: absolute;
+  top: 5%;
+  right: 0;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 1px solid var(--ui-panel-border);
+  background: var(--ui-panel);
+  color: var(--ui-text-primary);
+  cursor: pointer;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+
+.april-jug:is(:hover, :has(:focus-visible)) .april-jug-dismiss {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.april-jug button:focus-visible {
+  outline: 2px solid #c88a2b;
+  outline-offset: 2px;
+}
+
+/* Leave room for the close button as the 720px cabinet starts to scroll. */
+@media (min-width: 640px) and (max-width: 799px) {
+  .april-jug:not([data-static]) {
+    right: 32px;
+  }
+}
+
+@media (max-width: 639px) {
+  .april-jug {
+    top: -70px;
+    width: 75px;
+    right: 0;
+  }
+
+  .april-jug-trigger {
+    inset-inline: 19%;
+  }
+
+  .april-jug-dismiss {
+    right: -6px;
+  }
+}
+
+/* The same three balloons appear in place when reduced motion is enabled. */
+.april-balloon-turquoise { transform: translate(-103px, 23px) scale(.7); }
+.april-balloon-poppy { transform: translate(-55px, 42px); }
+.april-balloon-gold { transform: translate(-9px, 18px) scale(.58); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .april-jug {
+    transition: opacity 180ms ease-out;
+  }
+
+  .april-jug[data-flying] .april-jug-vessel {
+    transform-origin: 38px 93px;
+    animation: april-pour 2200ms ease-in-out;
+  }
+
+  .april-jug[data-flying] .april-jug-shadow {
+    transform-origin: 29px 93px;
+    animation: april-contact 2200ms ease-in-out;
+  }
+
+  /* The mouth tips to (-6, 22). Keep the flight below the scroll viewport's top edge. */
+  .april-balloons {
+    --launch: translate(-6px, 22px) rotate(-34deg) scale(.12);
+  }
+
+  .april-balloon-turquoise { animation: april-turquoise 3600ms 420ms linear both; }
+  .april-balloon-poppy { animation: april-poppy 3900ms 840ms linear both; }
+  .april-balloon-gold { animation: april-gold 3300ms 1300ms linear both; }
+}
+
+@keyframes april-pour {
+  0%, 100% { transform: rotate(0); }
+  6% { transform: rotate(3deg); }
+  20%, 64% { transform: rotate(-40deg); }
+  86% { transform: rotate(2deg); }
+  93% { transform: rotate(-1deg); }
+}
+
+@keyframes april-contact {
+  0%, 100% { transform: scaleX(1); }
+  20%, 64% { transform: scaleX(.31); }
+  86% { transform: scaleX(1); }
+}
+
+@keyframes april-turquoise {
+  0% { transform: var(--launch); opacity: 0; }
+  8% { transform: translate(-22px, 14px) rotate(-9deg) scale(.5); opacity: 1; }
+  30% { transform: translate(-62px, 19px) rotate(6deg) scale(.74); }
+  60% { transform: translate(-105px, 22px) rotate(-4deg) scale(.7); }
+  78% { opacity: 1; }
+  100% { transform: translate(-144px, 11px) scale(.5); opacity: 0; }
+}
+
+@keyframes april-poppy {
+  0% { transform: var(--launch); opacity: 0; }
+  10% { transform: translate(-23px, 28px) rotate(-12deg) scale(.67); opacity: 1; }
+  28% { transform: translate(-43px, 41px) rotate(4deg) scale(.96); }
+  46% { transform: translate(-60px, 43px) rotate(5deg) scale(1); }
+  75% { transform: translate(-81px, 30px) rotate(-4deg) scale(.92); opacity: 1; }
+  100% { transform: translate(-96px, 14px) scale(.74); opacity: 0; }
+}
+
+@keyframes april-gold {
+  0% { transform: var(--launch); opacity: 0; }
+  12% { transform: translate(-13px, 13px) rotate(-6deg) scale(.44); opacity: 1; }
+  42% { transform: translate(-18px, 19px) rotate(6deg) scale(.64); }
+  72% { transform: translate(-27px, 22px) rotate(-3deg) scale(.62); opacity: 1; }
+  100% { transform: translate(-36px, 11px) scale(.42); opacity: 0; }
+}
