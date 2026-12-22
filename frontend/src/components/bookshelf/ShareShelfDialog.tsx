@@ -18,6 +18,7 @@ export function ShareShelfDialog({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const shelfImage = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
   const [image, setImage] = useState<{ file: File; url: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [captureFailed, setCaptureFailed] = useState(false);
@@ -27,6 +28,8 @@ export function ShareShelfDialog({
 
   useEffect(() => {
     dialog.current?.showModal();
+    // Mount the capture shelf only once it can measure its frame and planks.
+    setOpen(true);
   }, []);
 
   useEffect(() => {
@@ -61,7 +64,7 @@ export function ShareShelfDialog({
     return () => {
       cancelled = true;
     };
-  }, [shelf.name, image, attempt]);
+  }, [open, shelf.name, image, attempt]);
 
   useEffect(() => {
     if (image) return () => URL.revokeObjectURL(image.url);
@@ -103,7 +106,7 @@ export function ShareShelfDialog({
         </button>
       </div>
 
-      {!image && (
+      {open && !image && (
         <>
           <div aria-hidden="true" inert className="fixed -left-[12000px] top-0">
             <div

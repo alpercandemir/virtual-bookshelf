@@ -6,6 +6,7 @@ export type SeasonalAccentId =
   | 'christmas-tree'
   | 'january-cat'
   | 'february-waffle'
+  | 'march-hedera'
   | 'april-jug';
 
 export interface SeasonalAccentMeta {
@@ -23,6 +24,7 @@ export interface SeasonalAccentMeta {
  * - December (11): Holiday Christmas tree (shown until January 1, 00:00 local time)
  * - January (0): Grumpy fluffy tuxedo cat (shown starting Jan 1)
  * - February (1): Grumpy golden waffle with a heart butter pat
+ * - March (2): Potted Hedera with trailing ivy
  * - April (3): Cappadocia clay jug that releases hot air balloons
  */
 export const MONTHLY_SEASONAL_ACCENTS: Partial<Record<MonthIndex, SeasonalAccentMeta>> = {
@@ -37,6 +39,12 @@ export const MONTHLY_SEASONAL_ACCENTS: Partial<Record<MonthIndex, SeasonalAccent
     monthIndex: 1,
     label: 'February waffle',
     showMenuLabel: 'Show February waffle',
+  },
+  2: {
+    id: 'march-hedera',
+    monthIndex: 2,
+    label: 'March Hedera',
+    showMenuLabel: 'Show March Hedera',
   },
   3: {
     id: 'april-jug',

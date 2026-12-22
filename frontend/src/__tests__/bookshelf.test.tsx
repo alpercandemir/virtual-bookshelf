@@ -530,8 +530,15 @@ describe('Monthly upper-right seasonal cornice decorations', () => {
       'february-waffle'
     );
 
-    expect(getActiveSeasonalAccent(new Date(2027, 2, 1, 0, 0, 0, 0))?.id).toBe(
+    expect(getActiveSeasonalAccent(new Date(2028, 1, 29, 23, 59, 59, 999))?.id).toBe(
       'february-waffle'
+    );
+    expect(getActiveSeasonalAccent(new Date(2027, 2, 1))).toMatchObject({
+      id: 'march-hedera',
+      showMenuLabel: 'Show March Hedera',
+    });
+    expect(getActiveSeasonalAccent(new Date(2027, 2, 31, 23, 59, 59, 999))?.id).toBe(
+      'march-hedera'
     );
     expect(getActiveSeasonalAccent(new Date(2027, 3, 1))).toMatchObject({
       id: 'april-jug',
@@ -714,6 +721,44 @@ describe('Monthly upper-right seasonal cornice decorations', () => {
       expect(screen.getByTestId('bookshelf-february-waffle')).toHaveAttribute('data-grumpy', 'false');
       expect(screen.queryByTestId('february-waffle-trigger')).not.toBeInTheDocument();
       expect(screen.queryByTestId('february-waffle-close-btn')).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('grows March Hedera automatically, toggles blossoms, dismisses and exports still ivy', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2027, 2, 1));
+      const onDismiss = vi.fn();
+      const props = { bookshelf: makeBookshelf(3), onSelectBook: vi.fn() };
+      const { rerender } = render(<Bookshelf {...props} onDismissSeasonalAccent={onDismiss} />);
+      const plant = screen.getByTestId('bookshelf-march-hedera');
+      const trigger = within(plant).getByRole('button', { name: 'Bloom March Hedera' });
+      const vines = plant.querySelector('.hedera-vines');
+      expect(vines).toHaveAttribute('aria-hidden', 'true');
+      expect(trigger).toHaveAttribute('aria-pressed', 'false');
+      expect(plant.querySelector('.hedera-bee')).toBeNull();
+      fireEvent.click(trigger);
+      expect(trigger).toHaveAttribute('aria-pressed', 'true');
+      expect(plant).toHaveAttribute('data-blooming', 'true');
+      expect(plant.querySelector('.hedera-bee')).toBeVisible();
+      fireEvent.click(trigger);
+      expect(trigger).toHaveAttribute('aria-pressed', 'false');
+      expect(plant.querySelector('.hedera-bee')).toBeNull();
+      expect(plant.querySelector('.hedera-vines')).toBe(vines);
+      fireEvent.click(trigger);
+      fireEvent.click(screen.getByRole('button', { name: 'Hide March Hedera' }));
+      act(() => vi.advanceTimersByTime(200));
+      expect(onDismiss).toHaveBeenCalledOnce();
+
+      rerender(<Bookshelf {...props} forExport />);
+      expect(plant).toHaveAttribute('data-static', 'true');
+      expect(plant.querySelector('.hedera-pot')).toBeInTheDocument();
+      expect(plant.querySelector('.hedera-vines')).toBeInTheDocument();
+      expect(plant).not.toHaveAttribute('data-blooming');
+      expect(plant.querySelector('.hedera-bee')).toBeNull();
+      expect(within(plant).queryByRole('button')).toBeNull();
     } finally {
       vi.useRealTimers();
     }
