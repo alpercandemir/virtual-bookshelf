@@ -18,6 +18,47 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
+test('birthday candles go out in turn, reveal a heart and can be relit', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.setFixedTime(new Date(2027, 0, 24, 12));
+  await page.goto('/');
+  const cake = page.getByTestId('bookshelf-birthday-cake');
+  await expect(cake).toBeInViewport({ ratio: 1 });
+  const flames = cake.locator('.cake-flame');
+  await expect(flames).toHaveCount(3);
+  await expect(flames.first()).toHaveCSS('animation-name', 'candle-flicker');
+  await cake.getByRole('button', { name: 'Blow out the birthday candles' }).click();
+  await expect(cake.locator('.cake-smoke')).toHaveCount(3);
+  await expect(flames.last()).toHaveCSS('opacity', '0');
+  await expect(cake.locator('.cake-wish')).toHaveCSS('opacity', '1');
+  await expect(cake.getByRole('status')).toContainText('Happy birthday!');
+  await cake.getByRole('button', { name: 'Relight the birthday candles' }).click();
+  await expect(flames.last()).toHaveCSS('opacity', '1');
+  await expect(cake.locator('.cake-wish, .cake-smoke')).toHaveCount(0);
+});
+
+test('birthday cake works by keyboard with reduced motion and can be restored', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2027, 0, 27, 12));
+  await page.goto('/');
+  const cake = page.getByTestId('bookshelf-birthday-cake');
+  const blow = cake.getByRole('button', { name: 'Blow out the birthday candles' });
+  await expect(cake.locator('.cake-flame').first()).toHaveCSS('animation-name', 'none');
+  await blow.press('Enter');
+  await expect(cake.locator('.cake-flame').last()).toHaveCSS('opacity', '0');
+  await expect(cake.locator('.cake-wish')).toHaveCSS('animation-name', 'none');
+  await expect(cake.locator('.cake-wish')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(blow).toBeFocused();
+  await page.keyboard.press('Tab');
+  const hide = cake.getByRole('button', { name: 'Hide birthday cake' });
+  await expect(hide).toBeFocused();
+  await hide.press('Enter');
+  await expect(cake).toHaveCount(0);
+  await page.getByTestId('account-menu-btn').click();
+  await page.getByRole('menuitem', { name: 'Show birthday cake' }).click();
+  await expect(blow).toBeVisible();
+});
+
 test('March ivy grows on the visible shelf, blooms on demand and can be restored', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2027, 2, 15));
   await page.goto('/');

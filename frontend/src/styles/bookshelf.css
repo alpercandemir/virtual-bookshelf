@@ -3340,7 +3340,7 @@
 
 @media (min-width: 640px) {
   /* Use the stage padding before clipping the 720px cabinet and its two 24px gutters. */
-  .bookshelf-stage:not([data-export]):has(.march-hedera, .may-sandwich) {
+  .bookshelf-stage:not([data-export]):has(.march-hedera, .cornice-plate) {
     padding-inline: clamp(0px, (100% - 768px) / 2, 1.5rem);
   }
 }
@@ -3419,9 +3419,9 @@
   to { transform: scaleY(.34) rotate(-22deg); }
 }
 
-/* April and May share the same cornice controls. */
+/* The April jug and plated decorations share the same cornice controls. */
 .april-jug,
-.may-sandwich {
+.cornice-plate {
   position: absolute;
   z-index: 26;
   right: -6px;
@@ -3433,24 +3433,24 @@
   width: 100px;
 }
 
-.may-sandwich {
+.cornice-plate {
   bottom: calc(100% - 3px);
   width: 120px;
 }
 
-:is(.april-jug, .may-sandwich)[data-cabinet-style="modern"] {
+:is(.april-jug, .cornice-plate)[data-cabinet-style="modern"] {
   right: -2px;
 }
 
-:is(.april-jug, .may-sandwich):is([data-static], [data-closing]) {
+:is(.april-jug, .cornice-plate):is([data-static], [data-closing]) {
   pointer-events: none;
 }
 
-:is(.april-jug, .may-sandwich)[data-closing] {
+:is(.april-jug, .cornice-plate)[data-closing] {
   opacity: 0;
 }
 
-:is(.april-jug, .may-sandwich) > svg {
+:is(.april-jug, .cornice-plate) > svg {
   width: 100%;
   display: block;
   overflow: visible;
@@ -3459,7 +3459,7 @@
 }
 
 .april-jug-trigger,
-.may-sandwich-trigger {
+.cornice-plate-trigger {
   position: absolute;
   inset: 6% 24% 5%;
   min-width: 44px;
@@ -3467,12 +3467,12 @@
   cursor: pointer;
 }
 
-.may-sandwich-trigger {
+.cornice-plate-trigger {
   inset: 10% 7% 3%;
 }
 
 .april-jug-dismiss,
-.may-sandwich-dismiss {
+.cornice-plate-dismiss {
   position: absolute;
   top: 5%;
   right: 0;
@@ -3491,12 +3491,12 @@
 }
 
 .april-jug:is(:hover, :has(:focus-visible)) .april-jug-dismiss,
-.may-sandwich:is(:hover, :has(:focus-visible)) .may-sandwich-dismiss {
+.cornice-plate:is(:hover, :has(:focus-visible)) .cornice-plate-dismiss {
   opacity: 1;
   pointer-events: auto;
 }
 
-:is(.april-jug, .may-sandwich) button:focus-visible {
+:is(.april-jug, .cornice-plate) button:focus-visible {
   outline: 2px solid #c88a2b;
   outline-offset: 2px;
 }
@@ -3507,7 +3507,7 @@
     right: 32px;
   }
 
-  .may-sandwich:not([data-static]) {
+  .cornice-plate:not([data-static]) {
     /* The cabinet plus the left gutter and space for the focus ring. */
     right: max(0px, 720px + 24px + 8px - 100vw);
   }
@@ -3524,21 +3524,21 @@
     inset-inline: 19%;
   }
 
-  .may-sandwich {
+  .cornice-plate {
     width: 90px;
     right: 0;
   }
 
   /* Leave room for both the honeypot and the plate on narrow shelves. */
-  .bookshelf-stage:has(.may-sandwich) .bookshelf-brass-lamp {
+  .bookshelf-stage:has(.cornice-plate) .bookshelf-brass-lamp {
     width: min(170px, 100% - 200px);
   }
 
-  .bookshelf-stage:has(.may-sandwich) .bookshelf-brass-lamp::before { left: 26%; }
-  .bookshelf-stage:has(.may-sandwich) .bookshelf-brass-lamp::after { right: 26%; }
+  .bookshelf-stage:has(.cornice-plate) .bookshelf-brass-lamp::before { left: 26%; }
+  .bookshelf-stage:has(.cornice-plate) .bookshelf-brass-lamp::after { right: 26%; }
 
   .april-jug-dismiss,
-  .may-sandwich-dismiss {
+  .cornice-plate-dismiss {
     right: -6px;
   }
 }
@@ -3551,7 +3551,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .april-jug,
-  .may-sandwich {
+  .cornice-plate {
     transition: opacity 180ms ease-out;
   }
 
@@ -3617,7 +3617,7 @@
 
 /* May · three bites and a fresh roll */
 @media (prefers-reduced-motion: no-preference) {
-  .may-sandwich:not([data-static]) .may-ciabatta {
+  .cornice-plate:not([data-static]) .may-ciabatta {
     transform-origin: 66px 72px;
     animation: may-settle 380ms ease-out;
   }
@@ -3660,4 +3660,56 @@
   44% { transform: translateY(-2px) scale(1.1); }
   76% { transform: translateY(-6px); opacity: 1; }
   100% { transform: translateY(-17px) scale(.82); opacity: 0; }
+}
+
+/* January 24–27 · birthday candles */
+[data-blown-out] .cake-flame,
+.cake-smoke {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .birthday-cake:not([data-static]) .cake-flame {
+    transform-origin: 0 0;
+    animation: candle-flicker 760ms ease-in-out calc(var(--order) * -450ms) infinite alternate;
+  }
+
+  .birthday-cake [data-blown-out] .cake-flame {
+    animation: candle-blow 340ms ease-in calc(var(--order) * 95ms) both;
+  }
+
+  .cake-smoke {
+    stroke-dasharray: 1;
+    animation: candle-smoke 1150ms ease-out calc(270ms + var(--order) * 95ms) both;
+  }
+
+  .cake-wish {
+    transform-origin: 60px 14px;
+    animation: birthday-wish 660ms cubic-bezier(.2,.85,.3,1.45) 540ms backwards;
+  }
+}
+
+@keyframes candle-flicker {
+  0% { transform: rotate(-5deg) scale(.98, 1.04); }
+  38% { transform: rotate(4deg) scale(1.05, .91); }
+  62% { transform: rotate(-2deg) scale(.97, 1); }
+  100% { transform: rotate(6deg) scale(.93, 1.09); }
+}
+
+@keyframes candle-blow {
+  0% { transform: rotate(0); opacity: 1; }
+  60% { transform: rotate(58deg) scale(.73, 1.24); opacity: 1; }
+  100% { transform: rotate(72deg) scale(0); opacity: 0; }
+}
+
+@keyframes candle-smoke {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  30% { opacity: .84; }
+  60% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1; opacity: 0; transform: translate(5px, -4px); }
+}
+
+@keyframes birthday-wish {
+  from { opacity: 0; transform: translateY(12px) scale(.1); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
