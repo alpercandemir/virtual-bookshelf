@@ -4,26 +4,31 @@ I built The Virtual Bookshelf to keep track of the books on my physical shelves.
 
 [Open the live bookshelf](https://honeybooks.138.2.168.194.sslip.io/)
 
-![Two rows of the 2026 Books birch bookcase, with 48 volumes and a mix of stacked and vertical spine titles](docs/screenshots/bookshelf.webp)
+![The top two shelves of 2026 Books, with stacked and vertical spine titles beneath a dripping honeypot and a lit holiday tree](docs/screenshots/bookshelf.webp)
 
 ## Around the bookcase
 
-- **Arrange a shelf.** Drag books between compartments. Right-click a spine to lean a book, lay it flat, or display the cover. Each case has its own layout, wood finish, and room theme, and you can sort it by title, author, author surname, height, or spine color.
-- **Find a book you own.** Press <kbd>⌘</kbd>+<kbd>K</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd>, search for a title, then choose **Show on shelf** to see its compartment and position from the left. On a phone, tap the bookcase map or swipe between compartments.
+- **Arrange a shelf.** Drag books between compartments. Right-click a spine to lean a book, lay it flat, or display the cover. Choose **Customize** to change the layout, wood finish, and room theme or sort by title, author, author surname, height, or spine color.
 - **See what you’ve been reading.** The spotlight below the bookcase highlights finished books, four- and five-star reads, or books with notes while keeping each spine in place.
 - **Share or back up the collection.** **Share shelf** saves a bookcase as a PNG. The account menu exports the whole library as JSON and can restore the shelves as copies.
 
-![The December TBR birch bookcase in the Zen Timber theme displaying 13 volumes face-out with TBR and Finished shelf labels and the reading spotlight below](docs/screenshots/cover-display.webp)
+![Studio Inspector beside the face-out books on December TBR, with Zen Timber, Modern Minimal, and Nordic Birch selected](docs/screenshots/customize-shelf.webp)
 
-![The Studio Inspector panel open beside the December TBR cover-display bookcase in the Zen Timber theme, showing room themes, cabinet architecture, and wood finishes](docs/screenshots/customize-shelf.webp)
+## Find a book you own
 
-![The Command+K search dialog filtering books in the library with Show on shelf and Open details actions](docs/screenshots/find-book.webp)
+Press <kbd>⌘</kbd>+<kbd>K</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd> to search across bookcases. In this library, typing `shore` finds both *Kafka on the Shore* and *Wild Dark Shore*.
+
+![Library search for “shore” with the Wild Dark Shore entry from Top Books of 2026 highlighted](docs/screenshots/find-book.webp)
+
+Choose **Show on shelf** to see exactly where the book sits. Here, *Wild Dark Shore* is fifth from the left on the second shelf. On a phone, tap the bookcase map or swipe between compartments.
+
+![A gold outline marks Wild Dark Shore between Whistler and The Names on the Top Books of 2026 bookcase](docs/screenshots/cover-display.webp)
 
 ## Inside a book
 
-Click a spine and drag the book to rotate it through 360°. The inspector shows the cover, spine, and back at the edition’s proportions. In **Details**, you can check the publisher, ISBN, and dimensions, mark your reading progress, leave a star rating, or jot down a favorite passage. Dimensions are labeled as estimates when the catalog lacks measurements.
+Click a spine or choose **Open details**, then drag the book to rotate it through 360°. The inspector shows the cover, spine, and back at the edition’s proportions. In **Details**, you can check the publisher, ISBN, and dimensions, mark your reading progress, leave a star rating, or jot down a favorite passage. Dimensions are labeled as estimates when the catalog lacks measurements.
 
-![Susanna Clarke’s Piranesi turned to show its cover and spine, beside the edition details and reading notes](docs/screenshots/book-details.webp)
+![Charlotte McConaghy’s Wild Dark Shore rotated to show its cover and spine beside the edition details, estimated dimensions, and reading controls](docs/screenshots/book-details.webp)
 
 Use **Spine & Cover** to change the binding or artwork and **Shelf Position** to move the book to another compartment or bookcase.
 
