@@ -2897,28 +2897,32 @@
 /* ==========================================================================
    UPPER-RIGHT SEASONAL FEBRUARY GRUMPY WAFFLE (Shown February 1 - February 28/29)
    ========================================================================== */
-.february-waffle-accent {
+/* The path runs from the pot's right cheek to the waffle's home corner. */
+.february-waffle-path {
   position: absolute;
-  top: -99px;
-  right: -8px;
-  width: 108px;
-  height: 112px;
-  z-index: 26;
+  inset: 0 -8px auto 42px;
+  container-type: inline-size;
   pointer-events: none;
-  user-select: none;
-  -webkit-user-select: none;
-  transition:
-    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 26;
 }
 
-.february-waffle-accent[data-cabinet-style="modern"] {
+.february-waffle-path[data-cabinet-style="modern"] {
   right: -4px;
 }
 
-.february-waffle-accent[data-closing="true"] {
+.february-waffle-accent {
+  position: absolute;
+  top: -99px;
+  right: 0;
+  width: 108px;
+  height: 112px;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 180ms ease-out;
+}
+
+.february-waffle-accent[data-closing] {
   opacity: 0;
-  transform: translateY(-4px);
 }
 
 .february-waffle-controls {
@@ -2984,7 +2988,7 @@
 }
 
 .february-waffle-controls:hover .february-waffle-dismiss,
-.february-waffle-controls:focus-within .february-waffle-dismiss {
+.february-waffle-controls:has(:focus-visible) .february-waffle-dismiss {
   opacity: 1;
   transform: scale(1);
   pointer-events: auto;
@@ -3050,17 +3054,11 @@
 }
 
 /* Idle grump: heavy sigh, side-eye, reluctant blink, creeping syrup drip */
-.february-waffle-accent .waffle-eyes-closed,
-.february-waffle-accent .waffle-eyes-glare,
-.february-waffle-accent .waffle-steam {
+.waffle-eyes-closed {
   opacity: 0;
 }
 
-.february-waffle-accent .waffle-eyes-glare {
-  transition: opacity 110ms ease;
-}
-
-.february-waffle-accent:not([data-static="true"]) .waffle-figure {
+.february-waffle-accent:not([data-static], [data-in-love]) .waffle-figure {
   transform-box: view-box;
   transform-origin: 54px 99px;
   animation: waffle-grumpy-sigh 5200ms ease-in-out infinite;
@@ -3090,29 +3088,6 @@
   transform-box: view-box;
   transform-origin: 74.4px 42px;
   animation: waffle-syrup-creep 9000ms ease-in-out infinite;
-}
-
-/* Click-to-disturb: shudder, narrowed glare, brows slam down, steam huff */
-.february-waffle-accent[data-grumpy="true"]:not([data-static="true"]) .waffle-figure {
-  animation: waffle-shudder 2000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.february-waffle-accent[data-grumpy="true"]:not([data-static="true"]) .waffle-eyes-open,
-.february-waffle-accent[data-grumpy="true"]:not([data-static="true"]) .waffle-eyes-closed {
-  animation: none;
-  opacity: 0;
-}
-
-.february-waffle-accent[data-grumpy="true"]:not([data-static="true"]) .waffle-eyes-glare {
-  opacity: 1;
-}
-
-.february-waffle-accent[data-grumpy="true"]:not([data-static="true"]) .waffle-brows {
-  animation: waffle-brow-slam 2000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.february-waffle-accent[data-grumpy="true"]:not([data-static="true"]) .waffle-steam {
-  animation: waffle-steam-huff 2000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes waffle-grumpy-sigh {
@@ -3150,25 +3125,137 @@
   100% { transform: scaleY(1); }
 }
 
-@keyframes waffle-shudder {
-  0% { transform: translateX(0) rotate(0deg); }
-  10% { transform: translateX(-1.2px) rotate(-1.6deg); }
-  20% { transform: translateX(1.2px) rotate(1.4deg); }
-  30% { transform: translateX(-0.8px) rotate(-1deg); }
-  40% { transform: translateX(0.4px) rotate(0.5deg); }
-  55%, 100% { transform: translateX(0) rotate(0deg); }
+/* A visit starts with a double take, then a walk (5–45%), a cuddle and a walk home (72–100%). */
+.waffle-feet,
+.waffle-trail,
+.waffle-valentine {
+  display: none;
 }
 
-@keyframes waffle-brow-slam {
-  0%, 100% { transform: translateY(0px); }
-  14%, 72% { transform: translateY(2.2px); }
+@media (prefers-reduced-motion: no-preference) {
+  .waffle-love-face {
+    transform-origin: 51px 64px;
+    animation: waffle-swoon 390ms ease-out;
+  }
+
+  .waffle-hearts use {
+    animation: waffle-float 1080ms ease-out infinite;
+  }
+
+  /* If the pot has been hidden, the waffle falls in love on the spot. */
+  .honeypot-accent ~ .february-waffle-path [data-in-love] {
+    animation: waffle-visit var(--visit) linear;
+  }
+
+  .honeypot-accent ~ .february-waffle-path [data-in-love] .waffle-pose {
+    transform-origin: 24px 98px;
+    animation: waffle-cuddle var(--visit) ease-in-out;
+  }
+
+  .honeypot-accent ~ .february-waffle-path :is(.waffle-valentine, .waffle-feet, .waffle-trail) {
+    display: inline;
+  }
+
+  .waffle-trail use {
+    opacity: 0;
+    animation: waffle-trail calc(var(--visit) * .1) linear
+      calc(var(--visit) * (.05 + var(--order) / 30)) 4 backwards;
+  }
+
+  .waffle-valentine > g {
+    animation: waffle-valentine var(--visit) ease-in-out;
+  }
+
+  .waffle-feet {
+    animation: waffle-feet-show var(--visit) linear;
+  }
+
+  [data-in-love] .waffle-figure {
+    --stride: waffle-waddle;
+    transform-origin: 54px 94px;
+  }
+
+  .waffle-foot {
+    --stride: waffle-step;
+    --reach: 17px;
+    --lift: 0px;
+  }
+
+  .waffle-feet > g:last-child .waffle-foot {
+    --reach: -17px;
+    --lift: -9px;
+  }
+
+  .honeypot-accent ~ .february-waffle-path [data-in-love] :is(.waffle-figure, .waffle-foot) {
+    animation:
+      var(--stride) calc(var(--visit) * .4 / var(--strides)) linear calc(var(--visit) * .05) var(--strides),
+      var(--stride) calc(var(--visit) * .28 / var(--strides)) linear calc(var(--visit) * .72) var(--strides) reverse;
+  }
+
+  .february-waffle-accent { --strides: 10; }
+  @container (max-width: 790px) {
+    .february-waffle-accent { --strides: 8; }
+  }
+  @container (max-width: 410px) {
+    .february-waffle-accent { --strides: 5; }
+  }
 }
 
-@keyframes waffle-steam-huff {
-  0% { opacity: 0; transform: translateY(4px) scale(0.8); }
-  18% { opacity: 0.95; transform: translateY(0px) scale(1); }
-  70% { opacity: 0.7; transform: translateY(-5px) scale(1.04); }
-  100% { opacity: 0; transform: translateY(-10px) scale(1.06); }
+@keyframes waffle-visit {
+  0%, 5%, 100% { transform: translateX(0); }
+  45%, 72% { transform: translateX(calc(100% - 100cqw)); }
+}
+
+@keyframes waffle-swoon {
+  0% { transform: scale(.45); }
+  58% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+@keyframes waffle-cuddle {
+  0%, 100% { transform: none; }
+  2% { transform: scale(1.05, .93); }
+  5%, 45%, 72%, 98% { transform: translateY(-10px); }
+  49%, 67% { transform: translateY(3px) rotate(-13deg); }
+  56%, 62% { transform: translateY(3px) rotate(-9deg); }
+}
+
+@keyframes waffle-feet-show {
+  0%, 3%, 47%, 70%, 100% { opacity: 0; }
+  5%, 45%, 72%, 98% { opacity: 1; }
+}
+
+@keyframes waffle-waddle {
+  0%, 50%, 100% { transform: none; }
+  25% { transform: translateY(-4px) rotate(-5deg); }
+  75% { transform: translateY(-4px) rotate(5deg); }
+}
+
+@keyframes waffle-step {
+  0%, 100% { transform: translateX(calc(-1 * var(--reach))); }
+  25% { transform: translateY(var(--lift)); }
+  50% { transform: translateX(var(--reach)); }
+  75% { transform: translateY(calc(-9px - var(--lift))); }
+}
+
+@keyframes waffle-float {
+  0% { opacity: 0; transform: translateY(8px) scale(.3); }
+  20% { opacity: 1; }
+  65% { opacity: 1; transform: translate(6px, -10px) rotate(12deg) scale(1.1); }
+  100% { opacity: 0; transform: translate(10px, -19px) rotate(24deg) scale(.7); }
+}
+
+@keyframes waffle-trail {
+  0% { opacity: 0; transform: scale(.3); }
+  20% { opacity: 1; }
+  60% { opacity: 1; transform: translate(9cqw, -17px) rotate(15deg) scale(.8); }
+  100% { opacity: 0; transform: translate(15cqw, -44px) rotate(-8deg) scale(.4); }
+}
+
+@keyframes waffle-valentine {
+  0%, 46%, 71%, 100% { opacity: 0; transform: translateY(14px) scale(.2); }
+  51%, 61% { opacity: 1; transform: scale(1.14); }
+  56%, 66% { opacity: 1; transform: scale(1); }
 }
 
 /* Settled static state for PNG exports */
@@ -3183,23 +3270,26 @@
   transform: none;
 }
 
-.february-waffle-accent[data-static="true"] .waffle-eyes-closed,
-.february-waffle-accent[data-static="true"] .waffle-eyes-glare,
-.february-waffle-accent[data-static="true"] .waffle-steam {
-  animation: none;
-  opacity: 0;
+@media (min-width: 640px) and (max-width: 799px) {
+  .february-waffle-path:not(:has([data-static])) {
+    right: max(0px, 752px - 100vw);
+  }
 }
 
 @media (max-width: 639px) {
-  .february-waffle-accent {
-    top: -71px;
+  .february-waffle-path {
+    left: 33px;
     right: -4px;
-    width: 78px;
-    height: 80px;
   }
 
-  .february-waffle-accent[data-cabinet-style="modern"] {
+  .february-waffle-path[data-cabinet-style="modern"] {
     right: -2px;
+  }
+
+  .february-waffle-accent {
+    top: -71px;
+    width: 78px;
+    height: 80px;
   }
 
   .february-waffle-controls {
@@ -3233,14 +3323,8 @@
     transform: none !important;
   }
 
-  .february-waffle-accent .waffle-eyes-closed,
-  .february-waffle-accent .waffle-steam {
+  .february-waffle-accent .waffle-eyes-closed {
     animation: none !important;
-    opacity: 0 !important;
-  }
-
-  .february-waffle-accent[data-grumpy="false"] .waffle-eyes-open {
-    opacity: 1 !important;
   }
 }
 
@@ -3340,7 +3424,7 @@
 
 @media (min-width: 640px) {
   /* Use the stage padding before clipping the 720px cabinet and its two 24px gutters. */
-  .bookshelf-stage:not([data-export]):has(.march-hedera, .cornice-plate) {
+  .bookshelf-stage:not([data-export]):has(.february-waffle-path, .march-hedera, .cornice-plate) {
     padding-inline: clamp(0px, (100% - 768px) / 2, 1.5rem);
   }
 }
@@ -3530,12 +3614,12 @@
   }
 
   /* Leave room for both the honeypot and the plate on narrow shelves. */
-  .bookshelf-stage:has(.cornice-plate) .bookshelf-brass-lamp {
+  .bookshelf-stage:has(.february-waffle-path, .cornice-plate) .bookshelf-brass-lamp {
     width: min(170px, 100% - 200px);
   }
 
-  .bookshelf-stage:has(.cornice-plate) .bookshelf-brass-lamp::before { left: 26%; }
-  .bookshelf-stage:has(.cornice-plate) .bookshelf-brass-lamp::after { right: 26%; }
+  .bookshelf-stage:has(.february-waffle-path, .cornice-plate) .bookshelf-brass-lamp::before { left: 26%; }
+  .bookshelf-stage:has(.february-waffle-path, .cornice-plate) .bookshelf-brass-lamp::after { right: 26%; }
 
   .april-jug-dismiss,
   .cornice-plate-dismiss {

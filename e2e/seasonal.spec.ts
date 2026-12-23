@@ -59,6 +59,50 @@ test('birthday cake works by keyboard with reduced motion and can be restored', 
   await expect(blow).toBeVisible();
 });
 
+test('February waffle walks to the honey, leans in and walks home', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.setFixedTime(new Date(2027, 1, 14, 12));
+  await page.goto('/');
+  const waffle = page.getByTestId('bookshelf-february-waffle');
+  const disturb = waffle.getByRole('button', { name: 'Disturb grumpy February waffle' });
+  await expect(disturb).toBeInViewport({ ratio: 1 });
+  const home = (await disturb.boundingBox())!;
+  const pot = (await page.getByTestId('honeypot-trigger').boundingBox())!;
+  await disturb.click();
+  await expect(waffle.locator('.waffle-love-face')).toBeVisible();
+  await expect(waffle.locator('.waffle-foot').first()).toHaveCSS('animation-name', /waffle-step/);
+  await expect.poll(async () => (await disturb.boundingBox())!.x).toBeLessThan(home.x - 50);
+  await expect(waffle.locator('.waffle-valentine > g')).toHaveCSS('opacity', '1');
+  const besideHoney = (await disturb.boundingBox())!;
+  expect(besideHoney.x).toBeGreaterThan(pot.x + pot.width / 2);
+  expect(besideHoney.x).toBeLessThan(pot.x + pot.width);
+  await expect(waffle.locator('.waffle-brows')).toBeVisible();
+  expect((await disturb.boundingBox())!.x).toBeCloseTo(home.x);
+});
+
+test('February waffle shows love in place with reduced motion or a hidden pot', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2027, 1, 14, 12));
+  await page.goto('/');
+  const waffle = page.getByTestId('bookshelf-february-waffle');
+  const disturb = waffle.getByRole('button', { name: 'Disturb grumpy February waffle' });
+  await disturb.press('Enter');
+  await expect(waffle.locator('.waffle-hearts')).toBeVisible();
+  await expect(waffle.locator('.waffle-hearts use').first()).toHaveCSS('animation-name', 'none');
+  await expect(waffle).toHaveCSS('animation-name', 'none');
+  await expect(disturb).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(waffle).toHaveCount(0);
+  await page.getByTestId('honeypot-close-btn').press('Enter');
+  await page.getByTestId('account-menu-btn').click();
+  await page.getByRole('menuitem', { name: 'Show February waffle' }).click();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await disturb.click();
+  await expect(waffle.locator('.waffle-love-face')).toBeVisible();
+  await expect(waffle.locator('.waffle-feet')).toBeHidden();
+  await expect(waffle).toHaveCSS('animation-name', 'none');
+});
+
 test('March ivy grows on the visible shelf, blooms on demand and can be restored', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2027, 2, 15));
   await page.goto('/');
