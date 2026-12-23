@@ -764,7 +764,7 @@ describe('Monthly upper-right seasonal cornice decorations', () => {
     }
   });
 
-  it('renders the February waffle, reacts to a disturb click, dismisses, and stays static in export', () => {
+  it('lets the February waffle fall in love, settle back, replay and dismiss, with a still export', () => {
     vi.useFakeTimers();
     try {
       vi.setSystemTime(new Date(2027, 1, 14, 9, 0, 0));
@@ -777,17 +777,22 @@ describe('Monthly upper-right seasonal cornice decorations', () => {
 
       const waffle = screen.getByTestId('bookshelf-february-waffle');
       expect(waffle).toBeVisible();
-      expect(waffle).toHaveAttribute('data-grumpy', 'false');
+      expect(waffle.querySelector('.waffle-brows')).toBeInTheDocument();
       expect(waffle).not.toHaveAttribute('data-static');
 
-      // Clicking disturbs the waffle into its glare + steam huff, then it settles back
-      fireEvent.click(screen.getByTestId('february-waffle-trigger'));
-      expect(waffle).toHaveAttribute('data-grumpy', 'true');
+      const disturb = within(waffle).getByRole('button', { name: 'Disturb grumpy February waffle' });
+      fireEvent.click(disturb);
+      expect(waffle.querySelector('.waffle-brows')).not.toBeInTheDocument();
+      expect(waffle.querySelector('.waffle-love-face')).toBeInTheDocument();
+      expect(within(waffle).getByRole('status')).toHaveTextContent('The waffle is in love!');
       act(() => {
-        vi.advanceTimersByTime(2100);
+        vi.advanceTimersByTime(7000);
       });
-      expect(waffle).toHaveAttribute('data-grumpy', 'false');
+      expect(waffle.querySelector('.waffle-brows')).toBeInTheDocument();
+      expect(waffle.querySelector('.waffle-hearts')).not.toBeInTheDocument();
 
+      fireEvent.click(disturb);
+      expect(waffle.querySelector('.waffle-love-face')).toBeInTheDocument();
       fireEvent.click(screen.getByTestId('february-waffle-close-btn'));
       expect(waffle).toHaveAttribute('data-closing', 'true');
       act(() => {
@@ -796,8 +801,10 @@ describe('Monthly upper-right seasonal cornice decorations', () => {
       expect(onDismiss).toHaveBeenCalledTimes(1);
 
       rerender(<Bookshelf bookshelf={shelf} forExport onSelectBook={vi.fn()} />);
-      expect(screen.getByTestId('bookshelf-february-waffle')).toHaveAttribute('data-static', 'true');
-      expect(screen.getByTestId('bookshelf-february-waffle')).toHaveAttribute('data-grumpy', 'false');
+      const exported = screen.getByTestId('bookshelf-february-waffle');
+      expect(exported).toHaveAttribute('data-static', 'true');
+      expect(exported.querySelector('.waffle-brows')).toBeInTheDocument();
+      expect(exported.querySelector('.waffle-hearts, .waffle-feet')).not.toBeInTheDocument();
       expect(screen.queryByTestId('february-waffle-trigger')).not.toBeInTheDocument();
       expect(screen.queryByTestId('february-waffle-close-btn')).not.toBeInTheDocument();
     } finally {
