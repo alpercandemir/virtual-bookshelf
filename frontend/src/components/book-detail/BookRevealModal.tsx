@@ -38,6 +38,7 @@ import { api, ApiError, getProxiedCoverUrl } from '../../api/client';
 import { getCompartmentCapacityStatus } from '../../utils/compartmentCapacity';
 import { extractCoverPaletteFromUrl } from '../../utils/extractCoverPalette';
 import { parseAuthorNameForLastNameSort } from '../../utils/shelfSorting';
+import { useBackToClose } from '../../utils/useBackToClose';
 import { ProceduralCover } from '../bookshelf/ProceduralCover';
 
 interface BookRevealModalProps {
@@ -190,6 +191,8 @@ export function BookRevealModal({
       overrides: shelfBook.visualOverrides,
     });
   }, [shelfBook]);
+
+  useBackToClose(Boolean(shelfBook), onClose);
 
   if (!shelfBook || !appearance) return null;
 

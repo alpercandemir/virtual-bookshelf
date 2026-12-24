@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { AdminUserSummaryDto, UserDto } from '@bookshelf/shared';
 import { api, ApiError } from '../../api/client';
+import { useBackToClose } from '../../utils/useBackToClose';
 
 interface AdminPanelModalProps {
   open: boolean;
@@ -104,6 +105,8 @@ export function AdminPanelModal({
     if (!q) return users;
     return users.filter((u) => u.username.toLowerCase().includes(q));
   }, [users, filter]);
+
+  useBackToClose(open, onClose);
 
   if (!open) return null;
 

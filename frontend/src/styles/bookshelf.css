@@ -1601,7 +1601,7 @@
 /* ==========================================================================
    MOBILE & COMPACT VIEWPORT REFINEMENTS
    ========================================================================== */
-@media (max-width: 639px) {
+@media (max-width: 639px), (max-width: 959px) and (max-height: 480px) {
   .bookshelf-cabinet {
     min-width: 0;
     filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.72));
@@ -1681,7 +1681,7 @@
 }
 .shelf-selection button:disabled { opacity: .35; cursor: default; }
 .find-result-action:hover, .shelf-selection button:enabled:hover { background: var(--ui-hover); }
-@media (max-width: 639px) {
+@media (max-width: 639px), (max-width: 959px) and (max-height: 480px) {
   .bookshelf-stage:not([data-export]) :is(.shelf-level:not([data-phone-current]),
     .shelf-compartment:not([data-phone-current]), .shelf-divider-mullion, .shelf-plank-fascia > div:not([data-phone-current])) { display: none; }
   .bookshelf-stage:not([data-export]) :is(.shelf-compartment[data-phone-current], .shelf-plank-fascia > [data-phone-current]) { flex: 1 1 100% !important; }
@@ -2055,7 +2055,7 @@
   opacity: 0;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 639px), (max-width: 959px) and (max-height: 480px) {
   .honeypot-accent {
     left: -5px;
     transform: scale(0.76);
@@ -2358,7 +2358,7 @@
   transform: none;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 639px), (max-width: 959px) and (max-height: 480px) {
   .christmas-tree-accent {
     top: -71px;
     right: -4px;
@@ -2812,7 +2812,7 @@
   opacity: 0;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 639px), (max-width: 959px) and (max-height: 480px) {
   .january-cat-accent {
     top: -71px;
     right: -4px;
@@ -3247,13 +3247,13 @@
   transform: none;
 }
 
-@media (min-width: 640px) and (max-width: 799px) {
+@media (min-width: 640px) and (max-width: 799px) and (min-height: 481px) {
   .february-waffle-path:not(:has([data-static])) {
     right: max(0px, 752px - 100vw);
   }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 639px), (max-width: 959px) and (max-height: 480px) {
   .february-waffle-path {
     left: 33px;
     right: -4px;
@@ -3399,14 +3399,14 @@
   filter: drop-shadow(0 0 2px rgb(255 223 132 / 55%)) drop-shadow(0 2px 2px rgb(20 12 4 / 35%));
 }
 
-@media (min-width: 640px) {
+@media (min-width: 960px), (min-width: 640px) and (min-height: 481px) {
   /* Use the stage padding before clipping the 720px cabinet and its two 24px gutters. */
   .bookshelf-stage:not([data-export]):has(.february-waffle-path, .march-hedera, .cornice-plate) {
     padding-inline: clamp(0px, (100% - 768px) / 2, 1.5rem);
   }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 639px), (max-width: 959px) and (max-height: 480px) {
   .march-hedera {
     --bee-perch: 80px;
   }
@@ -3563,7 +3563,7 @@
 }
 
 /* Leave room for the close button as the 720px cabinet starts to scroll. */
-@media (min-width: 640px) and (max-width: 799px) {
+@media (min-width: 640px) and (max-width: 799px) and (min-height: 481px) {
   .april-jug:not([data-static]) {
     right: 32px;
   }
@@ -3574,7 +3574,7 @@
   }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 639px), (max-width: 959px) and (max-height: 480px) {
   .april-jug {
     top: -70px;
     width: 75px;

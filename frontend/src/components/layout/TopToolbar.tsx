@@ -17,6 +17,7 @@ import {
 import type { BookshelfDto, UserDto } from '@bookshelf/shared';
 import { LibraryBackupActions } from './LibraryBackupActions';
 import type { ShelfViewMode } from '../../context/BookshelfContext';
+import { useBackToClose } from '../../utils/useBackToClose';
 
 interface TopToolbarProps {
   user: UserDto;
@@ -68,6 +69,7 @@ export function TopToolbar({
   onLogout,
 }: TopToolbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  useBackToClose(menuOpen, () => setMenuOpen(false));
 
   const previewUrl = viewMode === 'single' ? `/v2?shelf=${encodeURIComponent(bookshelf.id)}` : '/v2';
 
@@ -151,7 +153,7 @@ export function TopToolbar({
           >
             <Search className={`w-4 h-4 shrink-0 ${iconToneClass}`} strokeWidth={1.5} />
             <span className="hidden lg:inline">Find</span>
-            <kbd className="hidden md:inline-flex items-center gap-0.5 rounded border border-current/15 px-1.5 py-0.5 text-[11px] leading-none opacity-65 font-mono tabular-nums">
+            <kbd className="hidden sm:md:inline-flex items-center gap-0.5 rounded border border-current/15 px-1.5 py-0.5 text-[11px] leading-none opacity-65 font-mono tabular-nums">
               <Command className="w-2.5 h-2.5" strokeWidth={1.5} />K
             </kbd>
           </button>
@@ -183,7 +185,7 @@ export function TopToolbar({
               className={`w-4 h-4 shrink-0 ${viewMode === 'overview' ? '' : iconToneClass}`}
               strokeWidth={1.5}
             />
-            <span className="hidden md:inline">
+            <span className="hidden sm:md:inline">
               {viewMode === 'overview' ? 'Single shelf' : `All shelves (${shelfCount})`}
             </span>
           </button>
@@ -247,7 +249,7 @@ export function TopToolbar({
             >
               <User className={`hidden sm:block w-4 h-4 shrink-0 ${iconToneClass}`} strokeWidth={1.5} />
               <MoreHorizontal className="sm:hidden w-4 h-4 shrink-0" strokeWidth={1.5} />
-              <span className="hidden md:inline max-w-[96px] truncate">
+              <span className="hidden sm:md:inline max-w-[96px] truncate">
                 {user.username}
               </span>
             </button>

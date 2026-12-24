@@ -34,6 +34,7 @@ import { BookRevealModal } from './components/book-detail/BookRevealModal';
 import { BookSearchModal } from './components/search/BookSearchModal';
 import { LibrarySearchPalette } from './components/search/LibrarySearchPalette';
 import { usePhoneShelf } from './utils/usePhoneShelf';
+import { useBackToClose } from './utils/useBackToClose';
 import { PhoneBookList } from './components/bookshelf/PhoneBookList';
 import { ApiError } from './api/client';
 import { arrangeBookshelf } from './utils/shelfSorting';
@@ -77,6 +78,7 @@ function LibraryWorkspace() {
   const { phone, current, selectCompartment, scanner } = usePhoneShelf(bookshelf);
   const [phoneFilter, setPhoneFilter] = useState<ShelfSpotlightMode | null>(null);
   const showList = phone && phoneFilter !== null;
+  useBackToClose(showList, () => setPhoneFilter(null));
   const listHeading = React.useRef<HTMLHeadingElement>(null);
   const canScan = !phone || !!scanner?.enabled;
 

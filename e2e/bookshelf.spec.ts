@@ -23,6 +23,16 @@ async function signIn(page: Page, reader: { username: string; password: string }
   await expect(page.getByTestId('bookshelf-cabinet')).toBeVisible();
 }
 
+// Closing a dialog also steps back in history. Reloading before that finishes would cancel the reload.
+async function reload(page: Page) {
+  await page.waitForFunction(
+    () =>
+      (history.state?.bookshelfLayers ?? 0) ===
+      document.querySelectorAll('.phone-actions, .phone-book-list, [role=dialog], [role=menu], dialog[open]').length
+  );
+  await page.reload();
+}
+
 test.describe('The Virtual Bookshelf — Primary E2E User Flows', () => {
   test('full lifecycle: sign in, customize shelf, search/manual add, inspect 3D cover, reorder & persist across reload, remove, logout/login', async ({
     page,
@@ -71,7 +81,7 @@ test.describe('The Virtual Bookshelf — Primary E2E User Flows', () => {
     await expect(page.getByRole('dialog', { name: 'Customize Bookshelf' })).toBeHidden();
 
     await expect(cabinet).toHaveAttribute('data-theme', 'oak');
-    await page.reload();
+    await reload(page);
     await expect(page.getByTestId('bookshelf-cabinet')).toHaveAttribute('data-theme', 'oak');
 
     // 3. Add a custom book manually & verify immediate arrival + persistence
@@ -108,7 +118,7 @@ test.describe('The Virtual Bookshelf — Primary E2E User Flows', () => {
     // Wait for the saved move to render before testing persistence across reload.
     const movedBook = page.getByTestId(`compartment-${destCompId}`).locator(addedSpine);
     await expect(movedBook).toBeVisible();
-    await page.reload();
+    await reload(page);
     await expect(movedBook).toBeVisible();
 
     // 5. Drag-and-drop reorder within Shelf 1 (drag Moby-Dick before Dune) & verify survives reload
@@ -128,7 +138,7 @@ test.describe('The Virtual Bookshelf — Primary E2E User Flows', () => {
     await page.mouse.up();
     expect((await reordered).ok()).toBe(true);
 
-    await page.reload();
+    await reload(page);
     await expect(
       page.locator('[data-testid^="compartment-"]').first().locator('.book-slot').first()
     ).toBeVisible();
@@ -149,7 +159,7 @@ test.describe('The Virtual Bookshelf — Primary E2E User Flows', () => {
       page.locator('button[aria-label^="The Library of Babel by Jorge Luis Borges"]')
     ).toHaveCount(0);
 
-    await page.reload();
+    await reload(page);
     await expect(
       page.locator('button[aria-label^="The Library of Babel by Jorge Luis Borges"]')
     ).toHaveCount(0);
@@ -203,7 +213,7 @@ test.describe('The Virtual Bookshelf — Primary E2E User Flows', () => {
       /^The Shadow of the Wind by Carlos Ruiz Zafón/
     );
 
-    await page.reload();
+    await reload(page);
     await expect(page.getByTestId('bookshelf-cabinet')).toBeVisible();
     const orderedAfterReload = await readShelfOrder();
     expect(orderedAfterReload).toEqual(orderedBeforeReload);
@@ -250,7 +260,7 @@ test('reviews a two-row import, shares a shelf, and restores a backup on mobile'
 
   await expect(page.getByTestId('book-search-modal')).toHaveCount(0);
   await expect(page.locator('[data-located] button')).toHaveAccessibleName(/^The Orchard by/);
-  await page.reload();
+  await reload(page);
   await expect(page.getByTestId(`compartment-${first}`).getByRole('button', { name: /^The Orchard by Alex Lee/ })).toBeVisible();
   await page.getByRole('button', { name: /Choose compartment/ }).tap();
   await page.getByRole('button', { name: 'Show Main Gallery' }).tap();
@@ -312,7 +322,7 @@ test('hides a cleared shelf section name after saving and reloading', async ({ p
   await customizer.getByPlaceholder('Compartment 1 plaque label').first().fill('');
   await customizer.getByRole('button', { name: 'Apply Changes' }).click();
   await expect(customizer).toBeHidden();
-  await page.reload();
+  await reload(page);
 
   await expect(cabinet).toBeVisible();
   await expect(plaques.getByText(/^(Upper Left|Level 1, column 1)$/)).toHaveCount(0);
@@ -369,7 +379,7 @@ test('locates a book across bookcases and opens details separately', async ({ pa
     await swipeLeft('.phone-nav-bar');
     await touch.detach();
     await expect(page.locator('.phone-location')).toContainText('Shelf 2');
-    await page.reload();
+    await reload(page);
     await expect(page.getByRole('heading', { name: 'Living room' })).toBeVisible();
     await expect(page.locator('.phone-location')).toContainText('Shelf 2');
   }
@@ -405,7 +415,7 @@ test.describe('Phone bookshelf', () => {
     await actions.getByLabel('Move book to compartment').selectOption({ label: 'Level 3 — Lower Left' });
     await expect(location).toContainText('Lower Left');
     await expect(actions).toContainText('Dune');
-    await page.reload();
+    await reload(page);
     await expect(location).toContainText('Lower Left');
     await page.getByRole('button', { name: 'Previous compartment' }).tap();
     await expect(location).toContainText('Main Gallery');
@@ -450,8 +460,96 @@ test.describe('Phone bookshelf', () => {
     await expect(page.locator('.phone-location')).toContainText('Main Gallery');
     await expect(page.locator('[data-located] button')).toHaveAccessibleName(/^The Library of Babel by/);
     await expect(page.locator('.phone-actions')).toContainText('Jorge Luis Borges');
-    await page.reload();
+    await reload(page);
     await expect(page.locator('.phone-location')).toContainText('Main Gallery');
     await expect(page.getByRole('button', { name: /^The Library of Babel by/ })).toBeVisible();
+  });
+
+  test('Back closes one layer at a time, saves a note and never leaves the bookshelf', async ({ page, request }) => {
+    await signIn(page, await createReader(request, { seedSamples: true }));
+    const actions = page.getByRole('region', { name: 'Selected book' });
+    const details = page.getByRole('dialog', { name: 'Book details for Dune' });
+    const layers = () => page.evaluate(() => history.state?.bookshelfLayers ?? 0);
+
+    await page.getByRole('button', { name: /^Dune by/ }).tap();
+    await actions.getByRole('button', { name: 'Open details' }).tap();
+    await expect.poll(layers).toBe(2);
+    await details.locator('#book-personal-notes').fill('Read on the ferry');
+    const saved = page.waitForResponse((r) => r.request().method() === 'PATCH' && r.ok());
+    await page.goBack();
+    await saved;
+    await expect(details).toHaveCount(0);
+    await expect(actions).toContainText('Dune');
+
+    // Closing with the button drops the history entry too.
+    await actions.getByRole('button', { name: 'Open details' }).tap();
+    await expect(details.locator('#book-personal-notes')).toHaveValue('Read on the ferry');
+    await details.getByRole('button', { name: 'Close book inspector' }).tap();
+    await expect.poll(layers).toBe(1);
+    await page.goBack();
+    await expect(actions).toHaveCount(0);
+    expect(await layers()).toBe(0);
+
+    // One dialog can replace another, and a reload leaves no dead Back press behind.
+    await page.getByTestId('account-menu-btn').tap();
+    await page.getByRole('menuitem', { name: 'Customize bookshelf' }).tap();
+    await expect(page.getByRole('dialog', { name: 'Customize Bookshelf' })).toBeVisible();
+    await expect.poll(layers).toBe(1);
+    await reload(page);
+    await expect(page.getByTestId('bookshelf-cabinet')).toBeVisible();
+    await expect.poll(layers).toBe(0);
+    await page.getByRole('button', { name: 'List all books on this bookshelf' }).tap();
+    await expect(page.getByRole('region', { name: 'Book list' })).toBeVisible();
+    await expect.poll(layers).toBe(1);
+    await page.goBack();
+    await expect(page.getByTestId('bookshelf-cabinet')).toBeVisible();
+  });
+
+  test('holds dialogs steady and keeps their controls easy to tap', async ({ page, request }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await signIn(page, await createReader(request, { seedSamples: true }));
+
+    await page.getByTestId('open-library-find-btn').tap();
+    const filter = page.getByRole('dialog', { name: 'Find in My Library' }).getByRole('button', { name: /^All \(/ });
+    const filterRow = await filter.locator('..').boundingBox();
+    expect(filterRow!.height).toBeGreaterThanOrEqual((await filter.boundingBox())!.height);
+    await page.mouse.move(195, 400);
+    await page.mouse.wheel(0, 4000);
+    await page.mouse.wheel(0, 4000);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await page.goBack();
+
+    await page.getByTestId('open-search-btn').tap();
+    const manual = page.getByRole('button', { name: /Manual/ });
+    const before = await manual.boundingBox();
+    await manual.tap();
+    await expect(page.getByTestId('manual-book-modal')).toBeVisible();
+    expect((await manual.boundingBox())!.y).toBe(before!.y);
+    await page.goBack();
+
+    await page.getByTestId('account-menu-btn').tap();
+    await page.getByRole('menuitem', { name: 'Customize bookshelf' }).tap();
+    const buttons = page.getByRole('dialog', { name: 'Customize Bookshelf' }).locator('button:not([role=switch])');
+    const sizes = await buttons.evaluateAll((els) =>
+      els.map((el) => [el.textContent, el.getBoundingClientRect().width, el.getBoundingClientRect().height] as const)
+    );
+    expect(sizes.length).toBeGreaterThan(10);
+    expect(sizes.filter(([, width, height]) => width < 44 || height < 44)).toEqual([]);
+  });
+
+  test('keeps the phone layout on its side, with the controls beside the shelf', async ({ page, request }) => {
+    await signIn(page, await createReader(request, { seedSamples: true }));
+    await page.setViewportSize({ width: 844, height: 390 });
+    const dune = page.getByRole('button', { name: /^Dune by/ });
+    await expect(dune).toBeInViewport({ ratio: 0.8 });
+    await expect(page.locator('.shelf-compartment:visible')).toHaveCount(1);
+    await dune.tap();
+    const actions = page.getByRole('region', { name: 'Selected book' });
+    await expect(actions).toBeInViewport({ ratio: 1 });
+    await expect(dune).toBeInViewport({ ratio: 1 });
+    expect((await actions.boundingBox())!.x).toBeGreaterThan(
+      (await dune.boundingBox())!.x + (await dune.boundingBox())!.width
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(844);
   });
 });

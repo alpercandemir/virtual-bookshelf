@@ -43,6 +43,7 @@ import {
   getActiveSeasonalAccent,
   type SeasonalAccentId,
 } from '../../utils/seasonalDecorations';
+import { useBackToClose } from '../../utils/useBackToClose';
 
 export interface BookshelfProps {
   bookshelf: BookshelfDto;
@@ -260,6 +261,7 @@ export function Bookshelf({
     stageRef.current?.querySelector<HTMLButtonElement>('[data-located] button')?.focus();
     setSelection(null);
   };
+  useBackToClose(Boolean(phone && selected), dismissSelection);
 
   const inspect = (book: ShelfBookDto) => {
     setSelection(null);
