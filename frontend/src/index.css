@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/bookshelf.css";
+@import "./styles/phone.css";
 
 @layer base {
   :root {

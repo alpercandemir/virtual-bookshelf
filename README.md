@@ -20,9 +20,17 @@ Press <kbd>⌘</kbd>+<kbd>K</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd> to search acro
 
 ![Library search for “shore” with the Wild Dark Shore entry from Top Books of 2026 highlighted](docs/screenshots/find-book.webp)
 
-Choose **Show on shelf** to see exactly where the book sits. Here, *Wild Dark Shore* is fifth from the left on the second shelf. On a phone, tap the bookcase map or swipe between compartments.
+Choose **Show on shelf** to see exactly where the book sits. Here, *Wild Dark Shore* is fifth from the left on the second shelf.
 
 ![A gold outline marks Wild Dark Shore between Whistler and The Names on the Top Books of 2026 bookcase](docs/screenshots/cover-display.webp)
+
+### On your phone
+
+Swipe across books to scroll a row. Swipe the bar below the cabinet to change compartments, or tap the compartment name to open the map. Your browser remembers the last bookcase and your place in each one.
+
+Tap a spine to update your reading status, rate the book, move it, or **Open details**. Hold and drag to reorder books. **List** shows every title on the current bookcase, grouped by compartment. A reading filter takes you to a single match or lists the matching titles.
+
+**Add** starts in the compartment you're viewing. Enter a title and author under **Manual**, then expand **Optional edition details** if needed. When photo scanning is available, **Scan shelf photo** lets you start an empty shelf from the camera or an existing photo.
 
 ## Inside a book
 

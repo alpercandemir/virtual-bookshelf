@@ -22,6 +22,7 @@ import {
   type ScannedBookCandidate,
   type SearchBookResult,
   type ShelfScanResponse,
+  type ShelfScanStatusResponse,
 } from '@bookshelf/shared';
 import { api, ApiError, getProxiedCoverUrl } from '../../api/client';
 import { getCompartmentCapacityStatus } from '../../utils/compartmentCapacity';
@@ -34,6 +35,7 @@ import { getOwnership } from '../../utils/ownedBooks';
 import { ProceduralCover } from '../bookshelf/ProceduralCover';
 
 interface ShelfPhotoScannerProps {
+  scanner?: ShelfScanStatusResponse | null;
   bookshelf: BookshelfDto;
   targetCompartmentId: string;
   ownedKeys: Set<string>;
@@ -143,6 +145,7 @@ function ScannedBookThumbnail({
 }
 
 export function ShelfPhotoScanner({
+  scanner,
   bookshelf,
   targetCompartmentId,
   ownedKeys,
@@ -154,9 +157,9 @@ export function ShelfPhotoScanner({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [statusLoading, setStatusLoading] = useState(true);
-  const [scanEnabled, setScanEnabled] = useState(true);
-  const [configuredModel, setConfiguredModel] = useState<string | null>(null);
+  const [statusLoading, setStatusLoading] = useState(!scanner);
+  const [scanEnabled, setScanEnabled] = useState(scanner?.enabled ?? true);
+  const [configuredModel, setConfiguredModel] = useState<string | null>(scanner?.model ?? null);
 
   const [dragActive, setDragActive] = useState(false);
   const [optimizedPhoto, setOptimizedPhoto] = useState<OptimizedShelfPhoto | null>(null);
@@ -178,6 +181,7 @@ export function ShelfPhotoScanner({
   } | null>(null);
 
   useEffect(() => {
+    if (scanner) return;
     let active = true;
     api
       .getShelfScanStatus()
@@ -197,7 +201,7 @@ export function ShelfPhotoScanner({
     return () => {
       active = false;
     };
-  }, []);
+  }, [scanner]);
 
   useEffect(() => {
     return () => {

@@ -586,6 +586,7 @@ export function ShelfCustomizerDrawer({
               <button
                 type="button"
                 role="switch"
+                aria-label="Gallery Sconce Light"
                 aria-checked={showSconce}
                 onClick={() =>
                   onUpdateMeta({
@@ -622,6 +623,7 @@ export function ShelfCustomizerDrawer({
               <button
                 type="button"
                 role="switch"
+                aria-label="Brass Bookends"
                 aria-checked={showBookends}
                 onClick={() =>
                   onUpdateMeta({
@@ -781,6 +783,7 @@ export function ShelfCustomizerDrawer({
                   <span className="text-[11px] ui-text-muted w-14">Height</span>
                   <input
                     type="range"
+                    aria-label={`Level ${rowIdx + 1} height`}
                     min={235}
                     max={340}
                     step={5}

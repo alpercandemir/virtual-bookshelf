@@ -241,7 +241,7 @@ export function LibrarySearchPalette({
                     <p className="text-xs ui-text-secondary truncate">
                       {hit.shelfBook.book.authors.join(', ') || 'Unknown Author'}
                     </p>
-                    <div className="flex sm:hidden flex-wrap items-center gap-1.5 mt-1 text-[10px] ui-text-muted">
+                    <div className="flex sm:hidden flex-wrap items-center gap-1.5 mt-1 text-xs ui-text-secondary">
                       <span className="inline-flex items-center gap-1 rounded-full border border-current/15 px-2 py-0.5 ui-text-secondary">
                         {hit.shelf.name}
                         {hit.shelf.tag && (
