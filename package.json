@@ -21,5 +21,11 @@
     "@playwright/test": "^1.65.1",
     "concurrently": "^9.1.2",
     "typescript": "^5.8.3"
+  },
+  "overrides": {
+    "@prisma/config@6.19.3": {
+      "deepmerge-ts": "8.0.3",
+      "effect": "3.22.6"
+    }
   }
 }
