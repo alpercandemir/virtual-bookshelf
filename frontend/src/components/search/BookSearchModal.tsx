@@ -34,6 +34,7 @@ import {
 import { extractCoverPaletteFromUrl } from '../../utils/extractCoverPalette';
 import { ProceduralCover } from '../bookshelf/ProceduralCover';
 import { getOwnership, indexOwnedBooks } from '../../utils/ownedBooks';
+import { useBackToClose } from '../../utils/useBackToClose';
 import { ShelfPhotoScanner } from './ShelfPhotoScanner';
 
 interface BookSearchModalProps {
@@ -373,6 +374,10 @@ export function BookSearchModal({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose, scanSaving]);
 
+  useBackToClose(open, () => {
+    if (!scanSaving) onClose();
+  });
+
   if (!open) return null;
 
   const switchToManual = (prefill?: string) => {
@@ -550,7 +555,7 @@ export function BookSearchModal({
     >
       <div
         data-testid="book-search-modal"
-        className="w-full max-w-3xl max-h-[95dvh] sm:max-h-[90vh] rounded-t-2xl rounded-b-none sm:rounded-2xl border-t sm:border ui-surface-panel shadow-[0_32px_80px_rgba(0,0,0,0.65)] flex flex-col overflow-hidden"
+        className="w-full max-w-3xl h-[95dvh] sm:h-auto sm:max-h-[90vh] rounded-t-2xl rounded-b-none sm:rounded-2xl border-t sm:border ui-surface-panel shadow-[0_32px_80px_rgba(0,0,0,0.65)] flex flex-col overflow-hidden"
       >
         {/* Header with Integrated Search / Manual Entry Tabs */}
         <div className="px-4 sm:px-6 pt-3.5 sm:pt-4 pb-3 border-b ui-surface-header space-y-3">

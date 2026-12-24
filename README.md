@@ -26,9 +26,9 @@ Choose **Show on shelf** to see exactly where the book sits. Here, *Wild Dark Sh
 
 ### On your phone
 
-Swipe across books to scroll a row. Swipe the bar below the cabinet to change compartments, or tap the compartment name to open the map. Your browser remembers the last bookcase and your place in each one.
+Swipe across books to scroll a row. Swipe the bar below the cabinet to change compartments, or tap the compartment name to open the map. Your browser remembers the last bookcase and your place in each one. Turn the phone on its side to put the controls next to the shelf.
 
-Tap a spine to update your reading status, rate the book, move it, or **Open details**. Hold and drag to reorder books. **List** shows every title on the current bookcase, grouped by compartment. A reading filter takes you to a single match or lists the matching titles.
+Tap a spine to update your reading status, rate the book, move it, or **Open details**. Hold and drag to reorder books. **List** shows every title on the current bookcase, grouped by compartment. A reading filter takes you to a single match or lists the matching titles. Your phone's Back button or gesture closes whatever is open and returns you to the shelf.
 
 **Add** starts in the compartment you're viewing. Enter a title and author under **Manual**, then expand **Optional edition details** if needed. When photo scanning is available, **Scan shelf photo** lets you start an empty shelf from the camera or an existing photo.
 

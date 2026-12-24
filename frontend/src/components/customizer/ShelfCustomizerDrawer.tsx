@@ -25,6 +25,7 @@ import {
   type WoodFinish,
 } from '@bookshelf/shared';
 import type { ShelfSortMode } from '../../utils/shelfSorting';
+import { useBackToClose } from '../../utils/useBackToClose';
 
 export type { ShelfSortMode };
 
@@ -160,6 +161,8 @@ export function ShelfCustomizerDrawer({
     }
     lastSyncRef.current = { open, shelfId: open ? bookshelf.id : null };
   }, [open, bookshelf]);
+
+  useBackToClose(open, onClose);
 
   if (!open) return null;
 
@@ -323,7 +326,7 @@ export function ShelfCustomizerDrawer({
               type="button"
               onClick={() => setMobileExpanded((v) => !v)}
               aria-label={mobileExpanded ? 'Show live shelf preview' : 'Expand customizer sheet'}
-              className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] ui-text-muted hover:ui-text-primary cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full px-3 py-1 max-sm:-my-2 text-[11px] ui-text-muted hover:ui-text-primary cursor-pointer"
             >
               {mobileExpanded ? (
                 <>
@@ -729,7 +732,7 @@ export function ShelfCustomizerDrawer({
                 <button
                   type="button"
                   onClick={() => setLevelCount(levels.length + 1)}
-                  className="text-xs text-[#c89d54] hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-xs text-[#c89d54] hover:underline flex shrink-0 items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add Level
                 </button>
@@ -741,17 +744,17 @@ export function ShelfCustomizerDrawer({
                 key={`level-cfg-${rowIdx}`}
                 className="rounded-lg border ui-surface-card p-3.5 space-y-3"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-y-2">
                   <span className="text-xs font-semibold uppercase tracking-wider ui-text-primary">
                     Level {rowIdx + 1}
                   </span>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex shrink-0 items-center gap-1.5">
                     {[1, 2, 3].map((cols) => (
                       <button
                         key={cols}
                         type="button"
                         onClick={() => setCompartmentsForRow(rowIdx, cols)}
-                        className={`px-2.5 py-1.5 sm:px-2 sm:py-1 rounded text-xs sm:text-[11px] border transition cursor-pointer ${
+                        className={`px-2.5 py-1.5 sm:px-2 sm:py-1 rounded text-xs sm:text-[11px] whitespace-nowrap border transition cursor-pointer ${
                           lvl.compartments.length === cols
                             ? 'bg-[#cfa458] border-[#e0b86c] text-[#1a1107] font-semibold'
                             : 'ui-surface-input ui-text-secondary hover:border-[#cfa458]/55'

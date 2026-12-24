@@ -5,6 +5,7 @@ import {
   type BookshelfDto,
   type ShelfBookDto,
 } from '@bookshelf/shared';
+import { useBackToClose } from '../../utils/useBackToClose';
 
 interface LibrarySearchPaletteProps {
   open: boolean;
@@ -98,6 +99,8 @@ export function LibrarySearchPalette({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, filtered.length, onClose]);
 
+  useBackToClose(open, onClose);
+
   if (!open) return null;
 
   return (
@@ -146,7 +149,7 @@ export function LibrarySearchPalette({
         </div>
 
         {/* Status Filter Pills */}
-        <div className="flex items-center gap-1.5 px-4 py-2 border-b ui-surface-header text-xs overflow-x-auto no-scrollbar">
+        <div className="flex shrink-0 items-center gap-1.5 px-4 py-2 border-b ui-surface-header text-xs overflow-x-auto no-scrollbar">
           {(
             [
               { id: 'all', label: `All (${allEntries.length})` },

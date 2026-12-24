@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { BookshelfDto, ShelfScanStatusResponse } from '@bookshelf/shared';
 import { api } from '../api/client';
 
-// Match the existing small-screen cabinet breakpoint, including on resize.
-const phoneQuery = window.matchMedia?.('(max-width: 639px)');
+// Match the small-screen cabinet breakpoint in the styles, including a phone on its side.
+const phoneQuery = window.matchMedia?.(
+  '(max-width: 639px), (max-width: 959px) and (max-height: 480px)'
+);
 function subscribe(notify: () => void) {
   phoneQuery?.addEventListener('change', notify);
   return () => phoneQuery?.removeEventListener('change', notify);

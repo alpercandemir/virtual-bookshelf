@@ -3,6 +3,7 @@ import { Download, Loader2, Share2, X } from 'lucide-react';
 import { getRoomThemeMeta, type BookshelfDto } from '@bookshelf/shared';
 import { downloadFile } from '../../utils/downloadFile';
 import type { SeasonalAccentId } from '../../utils/seasonalDecorations';
+import { useBackToClose } from '../../utils/useBackToClose';
 import { Bookshelf } from './Bookshelf';
 
 export function ShareShelfDialog({
@@ -25,6 +26,7 @@ export function ShareShelfDialog({
   const [sharing, setSharing] = useState(false);
   const [shareError, setShareError] = useState('');
   const room = getRoomThemeMeta(shelf.roomTheme);
+  useBackToClose(true, onClose);
 
   useEffect(() => {
     dialog.current?.showModal();

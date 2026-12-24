@@ -5,6 +5,7 @@ import {
   type RoomTheme,
   type WoodFinish,
 } from '@bookshelf/shared';
+import { useBackToClose } from '../../utils/useBackToClose';
 
 interface CreateShelfModalProps {
   open: boolean;
@@ -46,6 +47,8 @@ export function CreateShelfModal({ open, onClose, onCreate }: CreateShelfModalPr
       nameInputRef.current?.focus();
     }
   }, [open]);
+
+  useBackToClose(open, onClose);
 
   if (!open) return null;
 
