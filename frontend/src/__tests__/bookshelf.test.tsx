@@ -7,6 +7,7 @@ import {
   type ShelfBookDto,
 } from '@bookshelf/shared';
 import { Bookshelf } from '../components/bookshelf/Bookshelf';
+import { PhoneCompartmentNav } from '../components/bookshelf/PhoneCompartmentNav';
 import { BookRevealModal } from '../components/book-detail/BookRevealModal';
 import { BookSearchModal } from '../components/search/BookSearchModal';
 import { ShelfCustomizerDrawer } from '../components/customizer/ShelfCustomizerDrawer';
@@ -413,8 +414,22 @@ describe('Tactile shelf physics & spotlight lens', () => {
 
 describe('Mobile UX ergonomics', () => {
   it('provides previous/next compartment step buttons alongside the bookcase map', () => {
-    const shelf = makeBookshelf(5);
-    render(<Bookshelf bookshelf={shelf} onSelectBook={vi.fn()} />);
+    const { compartments } = makeBookshelf(5);
+    const levels = [0, 1, 2].map((row) => ({
+      row,
+      compartments: compartments.filter((comp) => comp.row === row),
+    }));
+    function Navigation() {
+      const [current, setCurrent] = React.useState(compartments[0]);
+      return (
+        <PhoneCompartmentNav
+          levels={levels}
+          current={current}
+          onChange={(id) => setCurrent(compartments.find((comp) => comp.id === id)!)}
+        />
+      );
+    }
+    render(<Navigation />);
 
     const prevBtn = screen.getByRole('button', { name: 'Previous compartment' });
     const nextBtn = screen.getByRole('button', { name: 'Next compartment' });

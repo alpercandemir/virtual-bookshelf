@@ -20,7 +20,7 @@ export default defineConfig({
     },
     {
       name: 'mobile-viewport',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 } },
+      use: { ...devices['Pixel 5'], viewport: { width: 390, height: 844 } },
     },
   ],
 });

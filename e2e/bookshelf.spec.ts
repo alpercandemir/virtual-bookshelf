@@ -57,7 +57,8 @@ test.describe('The Virtual Bookshelf — Primary E2E User Flows', () => {
       const compartment = page.locator('.shelf-compartment:visible');
       await expect(compartment).toHaveCount(1);
       expect((await compartment.boundingBox())!.width).toBeGreaterThan(cabinetBox!.width * 0.8);
-      await page.getByRole('button', { name: 'Show Upper Right' }).click();
+      await page.getByRole('button', { name: /Choose compartment/ }).tap();
+      await page.getByRole('button', { name: 'Show Upper Right' }).tap();
       await expect(page.getByRole('button', { name: /^Meditations by/ })).toBeVisible();
       return;
     }
@@ -231,8 +232,10 @@ test('reviews a two-row import, shares a shelf, and restores a backup on mobile'
 
   await signIn(page, await createReader(request));
 
-  await page.getByTestId('open-search-btn').click();
-  await page.getByTestId('scan-photo-tab-btn').click();
+  await expect(page.getByRole('button', { name: 'Scan shelf photo' })).toBeVisible();
+  await page.getByTestId('open-search-btn').tap();
+  await page.getByTestId('scan-photo-tab-btn').tap();
+  await expect(page.getByTestId('shelf-photo-camera-input')).toHaveAttribute('capture', 'environment');
   await page.getByTestId('shelf-photo-input').setInputFiles({
     name: 'rows.png',
     mimeType: 'image/png',
@@ -246,9 +249,11 @@ test('reviews a two-row import, shares a shelf, and restores a backup on mobile'
   await page.getByRole('button', { name: 'Shelve 2 Books' }).click();
 
   await expect(page.getByTestId('book-search-modal')).toHaveCount(0);
+  await expect(page.locator('[data-located] button')).toHaveAccessibleName(/^The Orchard by/);
   await page.reload();
   await expect(page.getByTestId(`compartment-${first}`).getByRole('button', { name: /^The Orchard by Alex Lee/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Show Main Gallery' }).click();
+  await page.getByRole('button', { name: /Choose compartment/ }).tap();
+  await page.getByRole('button', { name: 'Show Main Gallery' }).tap();
   await expect(page.getByTestId(`compartment-${second}`).getByRole('button', { name: /^A Garden of Paper by Sam Kaya/ })).toBeVisible();
 
   await page.getByTestId('account-menu-btn').click();
@@ -294,7 +299,7 @@ test('hides a cleared shelf section name after saving and reloading', async ({ p
   const plaques = cabinet.locator('.shelf-brass-plaque:visible');
   const map = page.getByRole('navigation', { name: 'Bookcase map' });
   await expect(plaques.getByText('Upper Left', { exact: true })).toBeVisible();
-  if (phone) await expect(map.getByText('Upper Left', { exact: true })).toBeVisible();
+  if (phone) await expect(map.getByRole('button', { name: 'Choose compartment, Upper Left' })).toBeVisible();
 
   if (phone) {
     await page.getByTestId('account-menu-btn').click();
@@ -312,13 +317,17 @@ test('hides a cleared shelf section name after saving and reloading', async ({ p
   await expect(cabinet).toBeVisible();
   await expect(plaques.getByText(/^(Upper Left|Level 1, column 1)$/)).toHaveCount(0);
   if (phone) {
-    await expect(map.getByText('Level 1, column 1', { exact: true })).toHaveCount(0);
+    await expect(map.locator('.phone-location').getByText('Level 1, column 1', { exact: true })).toHaveCount(0);
     await expect(map.getByText('1 of 5 compartments')).toBeVisible();
-    await map.getByRole('button', { name: 'Show Upper Right' }).click();
+    const toggle = map.getByRole('button', { name: /Choose compartment/ });
+    await toggle.tap();
+    await map.getByRole('button', { name: 'Show Upper Right' }).tap();
     await expect(plaques.getByText('Upper Right', { exact: true })).toBeVisible();
+    await toggle.tap();
     const unnamedCompartment = map.getByRole('button', { name: 'Show Level 1, column 1' });
-    await unnamedCompartment.click();
-    await expect(unnamedCompartment).toHaveAttribute('aria-pressed', 'true');
+    await unnamedCompartment.tap();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toContainText('1 of 5 compartments');
   }
 });
 
@@ -341,28 +350,108 @@ test('locates a book across bookcases and opens details separately', async ({ pa
   const located = page.locator('[data-located] button');
   await expect(located).toBeFocused();
   await expect(located).toHaveAccessibleName(/^Meditations by/);
-  await expect(page.locator('.shelf-selection')).toContainText('Living room · Shelf 1B · 1st from left');
+  const selection = page.locator(phone ? '.phone-actions' : '.shelf-selection');
+  await expect(selection).toContainText('Living room · Shelf 1B · 1st from left');
   await expect(page.getByTestId('book-reveal-modal')).toHaveCount(0);
-  if (phone) await expect(page.getByRole('button', { name: 'Show Shelf 1B' })).toHaveAttribute('aria-pressed', 'true');
+  if (phone) await expect(page.locator('.phone-location')).toContainText('Shelf 1B');
 
   if (phone) {
-    const row = page.locator('.shelf-compartment:visible');
-    const bounds = (await row.boundingBox())!;
-    const point = { x: bounds.x + 160, y: bounds.y + 16 };
     const touch = await page.context().newCDPSession(page);
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, x: point.x - 90 }] });
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    const swipeLeft = async (selector: string) => {
+      const bounds = (await page.locator(selector).boundingBox())!;
+      const point = { x: bounds.x + 160, y: bounds.y + 16 };
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, x: point.x - 90 }] });
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    await swipeLeft('.shelf-books-row:visible');
+    await expect(page.locator('.phone-location')).toContainText('Shelf 1B');
+    await swipeLeft('.phone-nav-bar');
     await touch.detach();
-    await expect(page.getByRole('button', { name: 'Show Shelf 2', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.phone-location')).toContainText('Shelf 2');
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Living room' })).toBeVisible();
+    await expect(page.locator('.phone-location')).toContainText('Shelf 2');
   }
   await find('Dune');
   await page.getByTestId('library-search-palette').getByRole('textbox').press('Enter');
   await expect(located).toHaveAccessibleName(/^Dune by/);
-  await page.locator('.shelf-selection').getByRole('button', { name: 'Open details' }).click();
+  await selection.getByRole('button', { name: 'Open details' }).click();
   await expect(page.getByRole('dialog', { name: 'Book details for Dune' })).toBeVisible();
   await page.keyboard.press('Escape');
   await find('Meditations');
   await page.getByRole('button', { name: 'Open details for Meditations' }).press('Enter');
   await expect(page.getByRole('dialog', { name: 'Book details for Meditations' })).toBeVisible();
+});
+
+test.describe('Phone bookshelf', () => {
+  test.beforeEach(({}, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile-viewport', 'Touch interactions on a phone');
+  });
+
+  test('taps a spine, saves status and rating, moves the book and locates it from filters and the list', async ({ page, request }) => {
+    await signIn(page, await createReader(request, { seedSamples: true }));
+    const actions = page.getByRole('region', { name: 'Selected book' });
+    const location = page.locator('.phone-location');
+    await page.getByRole('button', { name: /^Dune by/ }).tap();
+    await expect(actions).toContainText('Frank Herbert');
+    await expect(page.getByTestId('book-reveal-modal')).toHaveCount(0);
+    const reading = actions.getByRole('button', { name: 'Reading' });
+    const four = actions.getByRole('button', { name: 'Rate 4 out of 5' });
+    await reading.tap();
+    await expect(reading).toHaveAttribute('aria-pressed', 'true');
+    await four.tap();
+    await expect(four).toHaveAttribute('aria-pressed', 'true');
+    await actions.getByLabel('Move book to compartment').selectOption({ label: 'Level 3 — Lower Left' });
+    await expect(location).toContainText('Lower Left');
+    await expect(actions).toContainText('Dune');
+    await page.reload();
+    await expect(location).toContainText('Lower Left');
+    await page.getByRole('button', { name: 'Previous compartment' }).tap();
+    await expect(location).toContainText('Main Gallery');
+    await page.getByRole('toolbar').getByRole('button', { name: /Reading/ }).tap();
+    await expect(location).toContainText('Lower Left');
+    await expect(four).toHaveAttribute('aria-pressed', 'true');
+    await expect(reading).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'List all books on this bookshelf' }).tap();
+    const list = page.getByRole('region', { name: 'Book list' });
+    await expect(list.getByRole('button')).toHaveCount(20);
+    await page.getByRole('toolbar').getByRole('button', { name: /Unread/ }).tap();
+    await expect(list.getByRole('button')).toHaveCount(19);
+    await list.getByRole('button', { name: /Invisible Cities/ }).tap();
+    await expect(location).toContainText('Upper Left');
+    await expect(actions).toContainText('Invisible Cities');
+    await actions.getByRole('button', { name: 'Open details' }).tap();
+    await expect(page.getByRole('dialog', { name: 'Book details for Invisible Cities' })).toBeVisible();
+  });
+
+  test('adds into the visible compartment and reveals the destination after manual entry', async ({ page, request }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await signIn(page, await createReader(request));
+    await expect(page.getByRole('button', { name: 'Scan shelf photo' })).toHaveCount(0);
+    await page.getByTestId('account-menu-btn').tap();
+    await expect(page.getByRole('menuitem', { name: 'Scan shelf photo' })).toHaveCount(0);
+    await expect(page.getByRole('menuitem', { name: 'V2 preview' })).toBeVisible();
+    await page.touchscreen.tap(10, 180);
+    await page.getByRole('button', { name: 'Next compartment' }).tap();
+    await page.getByTestId('open-search-btn').tap();
+    await expect(page.getByTestId('scan-photo-tab-btn')).toHaveCount(0);
+    const target = page.getByLabel('Destination shelf compartment');
+    await expect(target.locator('option:checked')).toHaveText('Level 1 — Upper Right');
+    await page.getByRole('button', { name: 'Manual' }).tap();
+    await expect(page.getByLabel('Pages', { exact: true })).toBeHidden();
+    await page.getByRole('button', { name: 'Optional edition details' }).tap();
+    await page.getByLabel('Pages', { exact: true }).fill('244');
+    await page.getByRole('button', { name: 'Optional edition details' }).tap();
+    await page.getByTestId('manual-title-input').fill('The Library of Babel');
+    await page.getByTestId('manual-author-input').fill('Jorge Luis Borges');
+    await target.selectOption({ label: 'Level 2 — Main Gallery' });
+    await page.getByTestId('manual-submit-btn').tap();
+    await expect(page.locator('.phone-location')).toContainText('Main Gallery');
+    await expect(page.locator('[data-located] button')).toHaveAccessibleName(/^The Library of Babel by/);
+    await expect(page.locator('.phone-actions')).toContainText('Jorge Luis Borges');
+    await page.reload();
+    await expect(page.locator('.phone-location')).toContainText('Main Gallery');
+    await expect(page.getByRole('button', { name: /^The Library of Babel by/ })).toBeVisible();
+  });
 });

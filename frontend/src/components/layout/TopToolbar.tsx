@@ -4,6 +4,7 @@ import {
   Camera,
   Command,
   LayoutGrid,
+  BookMarked,
   LogOut,
   MoreHorizontal,
   Plus,
@@ -27,6 +28,7 @@ interface TopToolbarProps {
   onToggleViewMode: () => void;
   onOpenCreateShelf: () => void;
   onOpenLibraryFind: () => void;
+  showScan: boolean;
   onOpenSearch: (tab?: 'search' | 'scan' | 'manual') => void;
   onOpenCustomizer: () => void;
   onLibraryRestore: () => Promise<void>;
@@ -52,6 +54,7 @@ export function TopToolbar({
   onOpenCreateShelf,
   onOpenLibraryFind,
   onOpenSearch,
+  showScan,
   onOpenCustomizer,
   onLibraryRestore,
   onToast,
@@ -65,6 +68,8 @@ export function TopToolbar({
   onLogout,
 }: TopToolbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const previewUrl = viewMode === 'single' ? `/v2?shelf=${encodeURIComponent(bookshelf.id)}` : '/v2';
 
   const motionClass =
     'transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c88a2b]/70';
@@ -90,7 +95,7 @@ export function TopToolbar({
         {/* Left: Quiet Gallery Wall Placard Typography */}
         <div className="@container min-w-0 flex-1">
           <div className="flex items-baseline gap-2 min-w-0">
-            <h1 className="font-display text-2xl sm:text-3xl font-medium truncate leading-tight">
+            <h1 className="font-display text-xl sm:text-3xl font-medium max-sm:line-clamp-2 max-sm:break-words sm:truncate leading-tight">
               {viewMode === 'overview' ? 'All bookshelves' : bookshelf.name}
             </h1>
             {viewMode === 'single' && bookshelf.tag && (
@@ -121,8 +126,8 @@ export function TopToolbar({
                 : `${totalBooks} ${totalBooks === 1 ? 'book' : 'books'}`}
             </span>
             <a
-              href={viewMode === 'single' ? `/v2?shelf=${encodeURIComponent(bookshelf.id)}` : '/v2'}
-              className={`shrink-0 -my-2 py-2 font-medium underline underline-offset-4 transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              href={previewUrl}
+              className={`hidden sm:inline shrink-0 -my-2 py-2 font-medium underline underline-offset-4 transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 isLightRoom
                   ? 'text-[#5b4628] hover:text-[#231d17]'
                   : 'text-[#dfb86d] hover:text-[#f6ead7]'
@@ -142,7 +147,7 @@ export function TopToolbar({
             data-testid="open-library-find-btn"
             title="Find a book in your library (⌘K)"
             aria-label="Find in my library"
-            className={`inline-flex items-center justify-center gap-2 rounded-lg border text-xs font-medium w-10 h-10 sm:w-auto sm:h-9 sm:px-3 cursor-pointer whitespace-nowrap shrink-0 ${chromeBtnClass}`}
+            className={`inline-flex items-center justify-center gap-2 rounded-lg border text-xs font-medium w-11 h-11 sm:w-auto sm:h-9 sm:px-3 cursor-pointer whitespace-nowrap shrink-0 ${chromeBtnClass}`}
           >
             <Search className={`w-4 h-4 shrink-0 ${iconToneClass}`} strokeWidth={1.5} />
             <span className="hidden lg:inline">Find</span>
@@ -189,7 +194,7 @@ export function TopToolbar({
                 type="button"
                 onClick={() => onOpenSearch('search')}
                 data-testid="open-search-btn"
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg text-xs h-10 sm:h-9 px-3 sm:px-4 cursor-pointer whitespace-nowrap shrink-0 ${primaryBtnClass}`}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg text-xs h-11 sm:h-9 px-3 sm:px-4 cursor-pointer whitespace-nowrap shrink-0 ${primaryBtnClass}`}
               >
                 <Plus className="w-4 h-4 shrink-0" strokeWidth={1.75} />
                 <span className="sm:hidden">Add</span>
@@ -221,7 +226,7 @@ export function TopToolbar({
             <button
               type="button"
               onClick={onOpenCreateShelf}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-lg text-xs h-10 sm:h-9 px-3 sm:px-4 cursor-pointer whitespace-nowrap shrink-0 ${primaryBtnClass}`}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg text-xs h-11 sm:h-9 px-3 sm:px-4 cursor-pointer whitespace-nowrap shrink-0 ${primaryBtnClass}`}
             >
               <Plus className="w-4 h-4 shrink-0" strokeWidth={1.75} />
               <span className="sm:hidden">New</span>
@@ -238,7 +243,7 @@ export function TopToolbar({
               aria-haspopup="menu"
               aria-label={`Account menu for ${user.username}`}
               data-testid="account-menu-btn"
-              className={`inline-flex items-center justify-center gap-2 rounded-lg border w-10 h-10 sm:w-auto sm:h-9 sm:px-3 text-xs font-medium cursor-pointer ${chromeBtnClass}`}
+              className={`inline-flex items-center justify-center gap-2 rounded-lg border w-11 h-11 sm:w-auto sm:h-9 sm:px-3 text-xs font-medium cursor-pointer ${chromeBtnClass}`}
             >
               <User className={`hidden sm:block w-4 h-4 shrink-0 ${iconToneClass}`} strokeWidth={1.5} />
               <MoreHorizontal className="sm:hidden w-4 h-4 shrink-0" strokeWidth={1.5} />
@@ -255,7 +260,7 @@ export function TopToolbar({
                 />
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-56 rounded-xl border ui-surface-panel shadow-[0_12px_28px_rgba(0,0,0,0.32)] py-1.5 z-50"
+                  className="absolute right-0 mt-2 w-56 max-sm:max-h-[calc(100dvh-8rem)] max-sm:overflow-y-auto rounded-xl border ui-surface-panel shadow-[0_12px_28px_rgba(0,0,0,0.32)] py-1.5 z-50"
                 >
                   <div className="px-3 py-2 border-b ui-surface-header">
                     <p className="text-xs ui-text-muted">
@@ -282,11 +287,11 @@ export function TopToolbar({
                       },
                       ...(viewMode === 'single'
                         ? [
-                            {
+                            ...(showScan ? [{
                               label: 'Scan shelf photo',
                               action: () => onOpenSearch('scan'),
                               Icon: Camera,
-                            },
+                            }] : []),
                             {
                               label: 'Customize bookshelf',
                               action: onOpenCustomizer,
@@ -314,6 +319,9 @@ export function TopToolbar({
                         {label}
                       </button>
                     ))}
+                    <a href={previewUrl} role="menuitem" className={menuItemClass}>
+                      <BookMarked size={16} /> V2 preview
+                    </a>
                   </div>
                   {totalBooks === 0 && viewMode === 'single' && (
                     <button

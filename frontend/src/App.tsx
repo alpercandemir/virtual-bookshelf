@@ -33,6 +33,8 @@ import { CreateShelfModal } from './components/customizer/CreateShelfModal';
 import { BookRevealModal } from './components/book-detail/BookRevealModal';
 import { BookSearchModal } from './components/search/BookSearchModal';
 import { LibrarySearchPalette } from './components/search/LibrarySearchPalette';
+import { usePhoneShelf } from './utils/usePhoneShelf';
+import { PhoneBookList } from './components/bookshelf/PhoneBookList';
 import { ApiError } from './api/client';
 import { arrangeBookshelf } from './utils/shelfSorting';
 import {
@@ -72,6 +74,12 @@ function LibraryWorkspace() {
     persistReorder,
   } = useBookshelf();
 
+  const { phone, current, selectCompartment, scanner } = usePhoneShelf(bookshelf);
+  const [phoneFilter, setPhoneFilter] = useState<ShelfSpotlightMode | null>(null);
+  const showList = phone && phoneFilter !== null;
+  const listHeading = React.useRef<HTMLHeadingElement>(null);
+  const canScan = !phone || !!scanner?.enabled;
+
   const [selectedShelfBookId, setSelectedShelfBookId] = useState<string | null>(
     null
   );
@@ -104,6 +112,14 @@ function LibraryWorkspace() {
   useEffect(() => {
     setSpotlight('all');
   }, [bookshelf?.id]);
+
+  useEffect(() => {
+    setPhoneFilter(null);
+  }, [bookshelf?.id, phone, viewMode]);
+
+  useEffect(() => {
+    if (showList) listHeading.current?.focus();
+  }, [showList]);
 
   // Global ⌘K / Ctrl+K shortcut for Find in My Library
   useEffect(() => {
@@ -238,10 +254,38 @@ function LibraryWorkspace() {
     tab: 'search' | 'scan' | 'manual' = 'search',
     compartmentId: string | null = null
   ) => {
-    setTargetCompartmentId(compartmentId);
+    setTargetCompartmentId(compartmentId ?? (phone ? current?.id ?? null : null));
     setSearchInitialTab(tab);
     setSearchOpen(true);
   };
+
+  function locateBook(bookId: string) {
+    setPhoneFilter(null);
+    setLocateRequest({ bookId });
+  }
+
+  async function moveOnPhone(bookId: string, shelfId: string, compartmentId: string) {
+    try {
+      await updateShelfBook(bookId, { compartmentId });
+      selectBookshelf(shelfId, true);
+      locateBook(bookId);
+    } catch (err) {
+      pushToast(err instanceof ApiError ? err.message : 'Could not move book.', 'error');
+    }
+  }
+
+  function filterBooks(mode: ShelfSpotlightMode) {
+    if (!phone) {
+      setSpotlight((value) => (value === mode ? 'all' : mode));
+      return;
+    }
+    const matches = orderedShelfBooks.filter((book) => matchesSpotlight(book, mode));
+    if (mode !== 'all' && matches.length === 1) {
+      locateBook(matches[0].id);
+    } else {
+      setPhoneFilter(mode);
+    }
+  }
 
   const handleReorderComplete = async (
     updatedBookshelf: BookshelfDto,
@@ -318,7 +362,8 @@ function LibraryWorkspace() {
         }
         onOpenCreateShelf={() => setCreateShelfOpen(true)}
         onOpenLibraryFind={() => setLibraryFindOpen(true)}
-        onOpenSearch={(tab = 'search') => openAddDialog(tab, null)}
+        onOpenSearch={openAddDialog}
+        showScan={canScan}
         onOpenCustomizer={() => setCustomizerOpen(true)}
         onShareShelf={() => setSharingShelf(bookshelf)}
         onLibraryRestore={refreshBookshelf}
@@ -361,7 +406,7 @@ function LibraryWorkspace() {
                     key={s.id}
                     type="button"
                     onClick={() => selectBookshelf(s.id, true)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 h-9 sm:h-8 text-xs border transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c88a2b]/70 cursor-pointer shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 h-11 sm:h-8 text-xs border transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c88a2b]/70 cursor-pointer shrink-0 ${
                       active
                         ? isLightRoom
                           ? 'bg-[#241d16] text-[#faf5ec] border-[#241d16] font-medium'
@@ -395,7 +440,7 @@ function LibraryWorkspace() {
                 type="button"
                 onClick={() => setCreateShelfOpen(true)}
                 data-testid="quick-new-shelf-btn"
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 h-9 sm:h-8 text-xs font-medium border border-dashed transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c88a2b]/70 cursor-pointer shrink-0 ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 h-11 sm:h-8 text-xs font-medium border border-dashed transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c88a2b]/70 cursor-pointer shrink-0 ${
                   isLightRoom
                     ? 'border-[#241d16]/22 text-[#5c4f40] hover:border-[#241d16]/40 hover:bg-white/70'
                     : 'border-[#efe6d8]/22 text-[#cbb698] hover:border-[#efe6d8]/40 hover:bg-[#231b14]/75'
@@ -417,20 +462,27 @@ function LibraryWorkspace() {
                     : 'border-[#efe6d8]/12 bg-[#1c1611]/90 text-[#d6c3a6]'
                 }`}
               >
-                <span>Empty shelf — scan a bookcase photo or add classic editions</span>
+                <span>
+                  {!phone
+                    ? 'Empty shelf — scan a bookcase photo or add classic editions'
+                    : canScan ? 'Start with a photo of your bookshelf' : 'Add your first book or try the classics'}
+                </span>
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <button
                     type="button"
-                    onClick={() => openAddDialog('scan', null)}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#c88a2b] hover:bg-[#d49635] h-8 px-3 text-xs font-medium text-[#1a1107] shadow-[inset_0_1px_0_rgba(255,247,224,0.32)] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
+                    onClick={() => openAddDialog(canScan ? 'scan' : 'search')}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#c88a2b] hover:bg-[#d49635] h-11 sm:h-8 px-3 text-xs font-medium text-[#1a1107] shadow-[inset_0_1px_0_rgba(255,247,224,0.32)] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
                   >
-                    <Camera className="w-4 h-4 shrink-0" strokeWidth={1.5} />
-                    Scan shelf photo
+                    {canScan ? (
+                      <><Camera className="w-4 h-4 shrink-0" strokeWidth={1.5} /> Scan shelf photo</>
+                    ) : (
+                      <><Plus className="w-4 h-4 shrink-0" strokeWidth={1.5} /> Add a book</>
+                    )}
                   </button>
                   <button
                     type="button"
                     onClick={() => seedSamples(bookshelf.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border h-8 px-3 text-xs font-medium cursor-pointer transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${
+                    className={`inline-flex items-center gap-1.5 rounded-lg border h-11 sm:h-8 px-3 text-xs font-medium cursor-pointer transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${
                       isLightRoom
                         ? 'border-[#241d16]/14 bg-white hover:bg-[#f3ece0] text-[#241d16]'
                         : 'border-[#efe6d8]/14 bg-[#261e17] hover:bg-[#32271e] text-[#f3e6d0]'
@@ -445,66 +497,82 @@ function LibraryWorkspace() {
           )}
 
           {/* Stage with Left & Right Shelf Arrow Navigation */}
-          <div className="relative w-full flex items-center justify-center">
-            {prevShelf && (
-              <button
-                type="button"
-                onClick={goToPrevShelf}
-                data-testid="prev-shelf-arrow"
-                title={`Previous shelf: ${prevShelf.name}${prevShelf.tag ? ` (${prevShelf.tag})` : ''}`}
-                aria-label={`Previous shelf: ${prevShelf.name}`}
-                className={`hidden xl:flex fixed left-4 2xl:left-6 top-1/2 -translate-y-1/2 z-20 flex-col items-center justify-center w-10 h-16 rounded-xl border transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c88a2b]/70 cursor-pointer ${
-                  isLightRoom
-                    ? 'bg-[#faf7f1]/85 hover:bg-white border-[#241d16]/12 hover:border-[#241d16]/24 text-[#352b20] shadow-[0_4px_12px_rgba(36,29,22,0.08)]'
-                    : 'bg-[#1c1611]/85 hover:bg-[#271f18] border-[#efe6d8]/12 hover:border-[#efe6d8]/24 text-[#ebd6b1]'
-                }`}
-              >
-                <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
+          {showList ? (
+            <div className="phone-list-heading">
+              <h2 ref={listHeading} tabIndex={-1} className="font-display text-2xl">Book list</h2>
+              <button type="button" onClick={() => setPhoneFilter(null)}>
+                <BookOpen size={16} /> Shelf view
               </button>
-            )}
+            </div>
+          ) : (
+            <div className="relative w-full flex items-center justify-center">
+              {prevShelf && (
+                <button
+                  type="button"
+                  onClick={goToPrevShelf}
+                  data-testid="prev-shelf-arrow"
+                  title={`Previous shelf: ${prevShelf.name}${prevShelf.tag ? ` (${prevShelf.tag})` : ''}`}
+                  aria-label={`Previous shelf: ${prevShelf.name}`}
+                  className={`hidden xl:flex fixed left-4 2xl:left-6 top-1/2 -translate-y-1/2 z-20 flex-col items-center justify-center w-10 h-16 rounded-xl border transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c88a2b]/70 cursor-pointer ${
+                    isLightRoom
+                      ? 'bg-[#faf7f1]/85 hover:bg-white border-[#241d16]/12 hover:border-[#241d16]/24 text-[#352b20] shadow-[0_4px_12px_rgba(36,29,22,0.08)]'
+                      : 'bg-[#1c1611]/85 hover:bg-[#271f18] border-[#efe6d8]/12 hover:border-[#efe6d8]/24 text-[#ebd6b1]'
+                  }`}
+                >
+                  <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
+                </button>
+              )}
 
-            <Bookshelf
-              key={bookshelf.id}
-              locateRequest={locateRequest}
-              onLocated={() => setLocateRequest(null)}
-              bookshelf={bookshelf}
-              spotlight={spotlight}
-              showHoneypot={honeypotVisible}
-              onDismissHoneypot={() => setHoneypotVisible(false)}
-              seasonalAccent={visibleSeasonalAccentId}
-              onDismissSeasonalAccent={() => {
-                if (activeSeasonalAccent) {
-                  setDismissedSeasonalAccentId(activeSeasonalAccent.id);
-                }
-              }}
-              onSelectBook={(sb) => setSelectedShelfBookId(sb.id)}
-              onQuickUpdateBook={handleQuickUpdateBook}
-              onQuickAddToCompartment={(compId) => openAddDialog('search', compId)}
-              onReorderComplete={handleReorderComplete}
-              onInvalidDrop={(msg) => pushToast(msg, 'error')}
-              recentlyAddedId={recentlyAddedId}
-            />
+              <Bookshelf
+                key={bookshelf.id}
+                phone={phone ? {
+                  currentId: current?.id,
+                  bookshelves,
+                  onChange: selectCompartment,
+                  onList: totalBooks ? () => setPhoneFilter('all') : undefined,
+                  onMove: moveOnPhone,
+                } : undefined}
+                locateRequest={searchOpen ? null : locateRequest}
+                onLocated={() => setLocateRequest(null)}
+                bookshelf={bookshelf}
+                spotlight={phone ? 'all' : spotlight}
+                showHoneypot={honeypotVisible}
+                onDismissHoneypot={() => setHoneypotVisible(false)}
+                seasonalAccent={visibleSeasonalAccentId}
+                onDismissSeasonalAccent={() => {
+                  if (activeSeasonalAccent) {
+                    setDismissedSeasonalAccentId(activeSeasonalAccent.id);
+                  }
+                }}
+                onSelectBook={(sb) => setSelectedShelfBookId(sb.id)}
+                onQuickUpdateBook={handleQuickUpdateBook}
+                onQuickAddToCompartment={(compId) => openAddDialog('search', compId)}
+                onReorderComplete={handleReorderComplete}
+                onInvalidDrop={(msg) => pushToast(msg, 'error')}
+                recentlyAddedId={recentlyAddedId}
+              />
 
-            {nextShelf && (
-              <button
-                type="button"
-                onClick={goToNextShelf}
-                data-testid="next-shelf-arrow"
-                title={`Next shelf: ${nextShelf.name}${nextShelf.tag ? ` (${nextShelf.tag})` : ''}`}
-                aria-label={`Next shelf: ${nextShelf.name}`}
-                className={`hidden xl:flex fixed right-4 2xl:right-6 top-1/2 -translate-y-1/2 z-20 flex-col items-center justify-center w-10 h-16 rounded-xl border transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c88a2b]/70 cursor-pointer ${
-                  isLightRoom
-                    ? 'bg-[#faf7f1]/85 hover:bg-white border-[#241d16]/12 hover:border-[#241d16]/24 text-[#352b20] shadow-[0_4px_12px_rgba(36,29,22,0.08)]'
-                    : 'bg-[#1c1611]/85 hover:bg-[#271f18] border-[#efe6d8]/12 hover:border-[#efe6d8]/24 text-[#ebd6b1]'
-                }`}
-              >
-                <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
-              </button>
-            )}
-          </div>
+              {nextShelf && (
+                <button
+                  type="button"
+                  onClick={goToNextShelf}
+                  data-testid="next-shelf-arrow"
+                  title={`Next shelf: ${nextShelf.name}${nextShelf.tag ? ` (${nextShelf.tag})` : ''}`}
+                  aria-label={`Next shelf: ${nextShelf.name}`}
+                  className={`hidden xl:flex fixed right-4 2xl:right-6 top-1/2 -translate-y-1/2 z-20 flex-col items-center justify-center w-10 h-16 rounded-xl border transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c88a2b]/70 cursor-pointer ${
+                    isLightRoom
+                      ? 'bg-[#faf7f1]/85 hover:bg-white border-[#241d16]/12 hover:border-[#241d16]/24 text-[#352b20] shadow-[0_4px_12px_rgba(36,29,22,0.08)]'
+                      : 'bg-[#1c1611]/85 hover:bg-[#271f18] border-[#efe6d8]/12 hover:border-[#efe6d8]/24 text-[#ebd6b1]'
+                  }`}
+                >
+                  <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Live Shelf Spotlight Filter Bar */}
-          {totalBooks > 0 && (
+          {totalBooks > 0 && (!phone || hasAnyReadingSignal) && (
             <div
               role="toolbar"
               aria-label="Shelf spotlight filter"
@@ -532,7 +600,8 @@ function LibraryWorkspace() {
                   Icon?: typeof Bookmark;
                 }>
               ).map(({ id, label, count, Icon }) => {
-                const active = spotlight === id;
+                const active = (phone ? phoneFilter : spotlight) === id;
+                if (phone && !count) return null;
                 const disabled = id !== 'all' && count === 0;
                 return (
                   <button
@@ -540,7 +609,7 @@ function LibraryWorkspace() {
                     type="button"
                     disabled={disabled}
                     aria-pressed={active}
-                    onClick={() => setSpotlight((curr) => (curr === id ? 'all' : id))}
+                    onClick={() => filterBooks(id)}
                     className={`inline-flex items-center gap-1.5 rounded-lg px-3 h-9 sm:h-7 text-xs transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c88a2b]/70 whitespace-nowrap shrink-0 ${
                       active
                         ? isLightRoom
@@ -554,7 +623,7 @@ function LibraryWorkspace() {
                     }`}
                   >
                     {Icon && <Icon className="w-3.5 h-3.5 shrink-0 opacity-75" strokeWidth={1.5} />}
-                    <span>{label}</span>
+                    <span>{phone && id === 'all' ? 'All books' : label}</span>
                     {id !== 'all' && count > 0 && (
                       <span className="opacity-65 tabular-nums font-mono text-[11px]">
                         {count}
@@ -566,13 +635,17 @@ function LibraryWorkspace() {
             </div>
           )}
 
+          {showList && (
+            <PhoneBookList shelf={bookshelf} filter={phoneFilter} onLocate={locateBook} />
+          )}
+
           {/* Mobile Prev/Next Shelf Arrows */}
           {bookshelves.length > 1 && (
             <div className="flex md:hidden items-center justify-center gap-3 px-4 pb-3 w-full max-w-md">
               <button
                 type="button"
                 onClick={goToPrevShelf}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 h-9 text-xs font-medium transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer min-w-0 ${
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 h-11 sm:h-9 text-xs font-medium transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer min-w-0 ${
                   isLightRoom
                     ? 'bg-[#faf7f1]/90 border-[#241d16]/12 text-[#352b20]'
                     : 'bg-[#1c1611]/90 border-[#efe6d8]/12 text-[#e7d4b3]'
@@ -587,7 +660,7 @@ function LibraryWorkspace() {
               <button
                 type="button"
                 onClick={goToNextShelf}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 h-9 text-xs font-medium transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer min-w-0 ${
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 h-11 sm:h-9 text-xs font-medium transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer min-w-0 ${
                   isLightRoom
                     ? 'bg-[#faf7f1]/90 border-[#241d16]/12 text-[#352b20]'
                     : 'bg-[#1c1611]/90 border-[#efe6d8]/12 text-[#e7d4b3]'
@@ -600,13 +673,18 @@ function LibraryWorkspace() {
           )}
 
           <p
-            className={`text-xs pb-[max(1.5rem,env(safe-area-inset-bottom))] px-4 text-center opacity-75 ${
+            className={`text-xs pb-[max(1.5rem,env(safe-area-inset-bottom))] px-4 text-center sm:opacity-75 ${
               isLightRoom ? 'text-[#6c5d4c]' : 'text-[#96836c]'
             }`}
           >
-            <span className="sm:hidden">
-              Tap a book to inspect or move &middot; Press &amp; hold to reorder &middot; Use map above to switch compartments
-            </span>
+            {phone && !showList && totalBooks > 0 && (
+              <span className="ui-text-secondary">
+                Tap a book for actions · Hold to reorder
+                {bookshelf.compartments.length > 1 && (
+                  <><br />Swipe the navigation bar to switch compartments</>
+                )}
+              </span>
+            )}
             <span className="hidden sm:inline">
               Click any spine to inspect &middot; Right-click for quick pose &amp; status &middot; Drag to rearrange
             </span>
@@ -625,12 +703,16 @@ function LibraryWorkspace() {
 
       {/* Modals & Drawers */}
       <BookRevealModal
+        phone={phone}
         shelfBook={selectedShelfBook}
         bookshelf={bookshelf}
         allBookshelves={bookshelves}
         shelfBooks={orderedShelfBooks}
         onNavigateBook={(bookId) => setSelectedShelfBookId(bookId)}
-        onClose={() => setSelectedShelfBookId(null)}
+        onClose={() => {
+          setSelectedShelfBookId(null);
+          if (phone && selectedShelfBook) locateBook(selectedShelfBook.id);
+        }}
         onUpdateBook={updateShelfBook}
         onRemoveBook={removeShelfBook}
         onToast={pushToast}
@@ -643,7 +725,17 @@ function LibraryWorkspace() {
         allBookshelves={bookshelves}
         initialCompartmentId={targetCompartmentId}
         initialTab={searchInitialTab}
-        onAddBook={addBookToShelf}
+        phone={phone}
+        scanner={scanner}
+        onAddBook={async (payload, options) => {
+          const added = await addBookToShelf(payload, options);
+          if (phone) {
+            setPhoneFilter(null);
+            // Keep the first book of a multi-row scan in view when the review closes.
+            setLocateRequest((pending) => pending ?? { bookId: added.id });
+          }
+          return added;
+        }}
         onOpenCustomizer={() => {
           setSearchOpen(false);
           setCustomizerOpen(true);
@@ -658,7 +750,7 @@ function LibraryWorkspace() {
         onShowOnShelf={(shelfId, sb) => {
           selectBookshelf(shelfId, true);
           setSelectedShelfBookId(null);
-          setLocateRequest({ bookId: sb.id });
+          locateBook(sb.id);
         }}
         onSelectResult={(shelfId, sb) => {
           selectBookshelf(shelfId, true);

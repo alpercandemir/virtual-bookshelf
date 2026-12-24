@@ -28,8 +28,6 @@ import {
   Bookmark,
   BookOpen,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Circle,
   Eye,
   Layers,
@@ -38,6 +36,8 @@ import {
 import { BookVisual, type ShelfSpotlightMode } from './Book';
 import { HoneypotAccent } from './HoneypotAccent';
 import { SeasonalAccentSlot } from './SeasonalAccentSlot';
+import { PhoneCompartmentNav } from './PhoneCompartmentNav';
+import { PhoneBookActions } from './PhoneBookActions';
 import { ShelfCompartment } from './ShelfCompartment';
 import {
   getActiveSeasonalAccent,
@@ -64,6 +64,13 @@ export interface BookshelfProps {
   recentlyAddedId?: string | null;
   locateRequest?: { bookId: string } | null;
   onLocated?: () => void;
+  phone?: {
+    currentId?: string;
+    bookshelves: BookshelfDto[];
+    onChange: (id: string) => void;
+    onList?: () => void;
+    onMove: (bookId: string, shelfId: string, compartmentId: string) => Promise<void>;
+  };
   forExport?: boolean;
   showHoneypot?: boolean;
   onDismissHoneypot?: () => void;
@@ -133,6 +140,7 @@ export function Bookshelf({
   recentlyAddedId,
   locateRequest,
   onLocated,
+  phone,
   forExport = false,
   showHoneypot = true,
   onDismissHoneypot,
@@ -206,31 +214,31 @@ export function Bookshelf({
   }, [displayedCompartments]);
 
   const compartments = levels.flatMap((level) => level.compartments);
-  const [phoneCompartmentId, setPhoneCompartmentId] = React.useState<string>();
   const [selection, setSelection] = React.useState<{ bookId: string } | null>(null);
   const stageRef = React.useRef<HTMLElement>(null);
-  const touch = React.useRef<{
-    x: number;
-    y: number;
-    canScrollRow: boolean;
-  } | null>(null);
   const match = selection ? findBookAndCompartment(compartments, selection.bookId) : null;
   const selected = match?.book;
   const selectedComp = match?.compartment;
   const currentComp =
-    compartments.find((comp) => comp.id === phoneCompartmentId) ?? compartments[0];
+    compartments.find((comp) => comp.id === phone?.currentId) ?? compartments[0];
   const describeCompartment = (comp: ShelfCompartmentDto) =>
     comp.settings.label || `Level ${comp.row + 1}, column ${comp.column + 1}`;
+
+  const location = selected && selectedComp
+    ? `${bookshelf.name} · ${describeCompartment(selectedComp)} · ${ordinal(
+        selectedComp.books.findIndex((book) => book.id === selected.id) + 1
+      )} from left`
+    : '';
 
   React.useLayoutEffect(() => {
     if (!locateRequest) return;
     const found = findBookAndCompartment(bookshelf.compartments, locateRequest.bookId);
     if (found?.book) {
-      setPhoneCompartmentId(found.compartment.id);
+      phone?.onChange(found.compartment.id);
       setSelection(locateRequest);
     }
     onLocated?.();
-  }, [locateRequest, bookshelf.compartments, onLocated]);
+  }, [locateRequest, bookshelf.compartments, onLocated, phone]);
 
   React.useLayoutEffect(() => {
     if (!selection) return;
@@ -241,18 +249,16 @@ export function Bookshelf({
     slot?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     if (slot) {
       slot.dataset.located = 'true';
+      stageRef.current?.querySelector('.phone-actions')?.scrollIntoView?.({ block: 'nearest' });
       return () => {
         delete slot.dataset.located;
       };
     }
   }, [selection]);
 
-  const navigate = (delta: number) => {
-    const next = compartments[compartments.indexOf(currentComp) + delta];
-    if (next) {
-      setPhoneCompartmentId(next.id);
-      setSelection(null);
-    }
+  const dismissSelection = () => {
+    stageRef.current?.querySelector<HTMLButtonElement>('[data-located] button')?.focus();
+    setSelection(null);
   };
 
   const inspect = (book: ShelfBookDto) => {
@@ -272,7 +278,6 @@ export function Bookshelf({
   };
 
   const handleDragStart = (event: DragStartEvent) => {
-    touch.current = null;
     setSelection(null);
     setContextMenu(null);
     const id = String(event.active.id);
@@ -457,90 +462,8 @@ export function Bookshelf({
           event.preventDefault();
           event.stopPropagation();
         }}
-        onTouchStart={(event) => {
-          if (event.touches.length !== 1) {
-            touch.current = null;
-            return;
-          }
-          const point = event.touches[0];
-          const row = (event.target as HTMLElement).closest<HTMLElement>('.shelf-books-row');
-          const canScrollRow = Boolean(row && row.scrollWidth > row.clientWidth + 2);
-          touch.current = {
-            x: point.clientX,
-            y: point.clientY,
-            canScrollRow,
-          };
-        }}
-        onTouchCancel={() => {
-          touch.current = null;
-        }}
-        onTouchEnd={(event) => {
-          const start = touch.current;
-          touch.current = null;
-          if (!start || start.canScrollRow || !window.matchMedia('(max-width: 639px)').matches) return;
-          const dx = event.changedTouches[0].clientX - start.x;
-          const dy = event.changedTouches[0].clientY - start.y;
-          if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
-          navigate(dx < 0 ? 1 : -1);
-        }}
         className="bookshelf-stage w-full px-1 sm:px-6 pt-0 sm:pt-2 pb-6 sm:pb-8"
       >
-        {!forExport && currentComp && (
-          <nav className="compartment-nav sm:hidden" aria-label="Bookcase map">
-            <div className="min-w-0">
-              {currentComp.settings.label && (
-                <p className="font-display text-xl truncate">{currentComp.settings.label}</p>
-              )}
-              <p className="text-xs ui-text-secondary">
-                {compartments.indexOf(currentComp) + 1} of {compartments.length} compartments
-              </p>
-            </div>
-            <div className="compartment-nav-controls">
-              {compartments.length > 1 && (
-                <button
-                  type="button"
-                  className="compartment-step-btn"
-                  disabled={compartments.indexOf(currentComp) <= 0}
-                  aria-label="Previous compartment"
-                  onClick={() => navigate(-1)}
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-              )}
-              <div className="compartment-map">
-                {levels.map((level) => (
-                  <div key={level.row}>
-                    {level.compartments.map((comp) => (
-                      <button
-                        type="button"
-                        key={comp.id}
-                        style={{ flexGrow: comp.widthRatio }}
-                        aria-label={`Show ${describeCompartment(comp)}`}
-                        aria-pressed={comp.id === currentComp.id}
-                        onClick={() => {
-                          setPhoneCompartmentId(comp.id);
-                          setSelection(null);
-                        }}
-                      />
-                    ))}
-                  </div>
-                ))}
-              </div>
-              {compartments.length > 1 && (
-                <button
-                  type="button"
-                  className="compartment-step-btn"
-                  disabled={compartments.indexOf(currentComp) >= compartments.length - 1}
-                  aria-label="Next compartment"
-                  onClick={() => navigate(1)}
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          </nav>
-        )}
-
         {/* Horizontally scrollable viewport wrapper on narrow screens to keep book spines readable */}
         <div
           className={`library-scroll overflow-x-auto pb-8 sm:pb-10 ${
@@ -621,7 +544,7 @@ export function Bookshelf({
                             <ShelfCompartment
                               compartment={comp}
                               currentOnPhone={comp.id === currentComp?.id}
-                              onSelectBook={inspect}
+                              onSelectBook={phone ? (book) => setSelection({ bookId: book.id }) : inspect}
                               onContextMenuBook={handleOpenContextMenu}
                               onQuickAddToCompartment={onQuickAddToCompartment}
                               spotlight={spotlight}
@@ -672,17 +595,36 @@ export function Bookshelf({
           </div>
         </div>
 
-        {selected && selectedComp && selection && (
+        {phone && currentComp && (
+          <PhoneCompartmentNav
+            levels={levels}
+            current={currentComp}
+            onChange={(id) => {
+              setSelection(null);
+              phone.onChange(id);
+            }}
+            onList={phone.onList}
+          />
+        )}
+
+        {selected && selectedComp && phone && onQuickUpdateBook && (
+          <PhoneBookActions
+            key={selected.id}
+            book={selected}
+            bookshelves={phone.bookshelves}
+            location={location}
+            onUpdate={(visualOverrides) => onQuickUpdateBook(selected.id, { visualOverrides })}
+            onMove={(shelfId, compartmentId) => phone.onMove(selected.id, shelfId, compartmentId)}
+            onInspect={() => onSelectBook(selected)}
+            onDismiss={dismissSelection}
+          />
+        )}
+
+        {selected && selectedComp && !phone && (
           <div className="shelf-selection ui-surface-panel" aria-label="Selected book">
             <div className="min-w-0 flex-1" role="status">
               <p className="font-display text-lg leading-tight">{selected.book.title}</p>
-              <p className="text-xs ui-text-secondary">
-                {bookshelf.name} · {describeCompartment(selectedComp)} ·{' '}
-                {ordinal(
-                  selectedComp.books.findIndex((book) => book.id === selected.id) + 1
-                )}{' '}
-                from left
-              </p>
+              <p className="text-xs ui-text-secondary">{location}</p>
             </div>
             <div className="flex items-center gap-1">
               <button type="button" onClick={() => inspect(selected)}>
@@ -691,14 +633,7 @@ export function Bookshelf({
               <button
                 type="button"
                 aria-label="Return book to shelf"
-                onClick={() => {
-                  stageRef.current
-                    ?.querySelector<HTMLButtonElement>(
-                      `[data-book-id="${CSS.escape(selected.id)}"] button`
-                    )
-                    ?.focus();
-                  setSelection(null);
-                }}
+                onClick={dismissSelection}
               >
                 <X size={16} />
               </button>

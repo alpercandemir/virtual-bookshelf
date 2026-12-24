@@ -24,6 +24,7 @@ import {
   type SearchBookResult,
   type SearchEditionSummary,
   type SearchResponse,
+  type ShelfScanStatusResponse,
 } from '@bookshelf/shared';
 import { api, ApiError, getProxiedCoverUrl } from '../../api/client';
 import {
@@ -40,6 +41,8 @@ interface BookSearchModalProps {
   onClose: () => void;
   bookshelf: BookshelfDto;
   allBookshelves?: BookshelfDto[];
+  phone?: boolean;
+  scanner?: ShelfScanStatusResponse | null;
   initialCompartmentId?: string | null;
   initialTab?: 'search' | 'scan' | 'manual';
   onAddBook: (
@@ -229,12 +232,17 @@ export function BookSearchModal({
   bookshelf,
   allBookshelves,
   initialCompartmentId,
+  phone = false,
+  scanner,
   initialTab = 'search',
   onAddBook,
   onOpenCustomizer,
   onToast,
 }: BookSearchModalProps) {
   const [activeTab, setActiveTab] = useState<'search' | 'scan' | 'manual'>(initialTab);
+
+  const [extraFields, setExtraFields] = useState(false);
+  const showScan = !phone || scanner?.enabled || activeTab === 'scan';
 
   // Search state
   const [query, setQuery] = useState('');
@@ -337,6 +345,7 @@ export function BookSearchModal({
   useEffect(() => {
     if (open) {
       setActiveTab(initialTab);
+      setExtraFields(false);
       setShelvedIds(new Set());
       setTargetCompartmentId(initialCompartmentId || defaultCompartmentId);
       setShelfFullError(null);
@@ -371,6 +380,7 @@ export function BookSearchModal({
     if (candidate && !manualTitle.trim()) {
       if (/^[0-9-]{9,17}[0-9Xx]?$/.test(candidate)) {
         setIsbn(candidate);
+        setExtraFields(true);
       } else {
         setManualTitle(candidate);
       }
@@ -460,6 +470,7 @@ export function BookSearchModal({
         visualOverrides,
       });
       setShelvedIds((prev) => new Set(prev).add(item.id));
+      if (phone) onClose();
       setShelfFullError(null);
     } catch (err) {
       if (err instanceof ApiError && err.code === 'SHELF_FULL') {
@@ -562,7 +573,7 @@ export function BookSearchModal({
               onClick={onClose}
               disabled={scanSaving}
               aria-label="Close add book dialog"
-              className="p-2.5 sm:p-1.5 rounded-lg ui-text-muted hover:opacity-100 hover:bg-[#cfa458]/15 transition cursor-pointer"
+              className="p-3 sm:p-1.5 rounded-lg ui-text-muted hover:opacity-100 hover:bg-[#cfa458]/15 transition cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -570,7 +581,7 @@ export function BookSearchModal({
 
           {/* Segmented Mode Tabs + Hover Hint on Manual Entry */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
-            <div className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex items-center gap-1 rounded-xl border ui-surface-input p-1">
+            <div className={`grid ${showScan ? 'grid-cols-3' : 'grid-cols-2'} w-full sm:w-auto sm:inline-flex items-center gap-1 rounded-xl border ui-surface-input p-1`}>
               <button
                 type="button"
                 onClick={() => setActiveTab('search')}
@@ -586,20 +597,22 @@ export function BookSearchModal({
                 <span className="hidden sm:inline">Search Catalog</span>
               </button>
 
-              <button
-                type="button"
-                data-testid="scan-photo-tab-btn"
-                onClick={() => setActiveTab('scan')}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 sm:px-3 py-2 sm:py-1.5 text-xs font-medium transition cursor-pointer whitespace-nowrap ${
-                  activeTab === 'scan'
-                    ? 'bg-[#cfa458] text-[#1a1107] font-semibold shadow-sm'
-                    : 'ui-text-secondary hover:ui-text-primary'
-                }`}
-              >
-                <Camera className="w-3.5 h-3.5 shrink-0" />
-                <span className="sm:hidden">Scan</span>
-                <span className="hidden sm:inline">Scan Photo</span>
-              </button>
+              {showScan && (
+                <button
+                  type="button"
+                  data-testid="scan-photo-tab-btn"
+                  onClick={() => setActiveTab('scan')}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 sm:px-3 py-2 sm:py-1.5 text-xs font-medium transition cursor-pointer whitespace-nowrap ${
+                    activeTab === 'scan'
+                      ? 'bg-[#cfa458] text-[#1a1107] font-semibold shadow-sm'
+                      : 'ui-text-secondary hover:ui-text-primary'
+                  }`}
+                >
+                  <Camera className="w-3.5 h-3.5 shrink-0" />
+                  <span className="sm:hidden">Scan</span>
+                  <span className="hidden sm:inline">Scan Photo</span>
+                </button>
+              )}
 
               <div className="relative group/manual-tab flex">
                 <button
@@ -639,7 +652,7 @@ export function BookSearchModal({
                   setTargetCompartmentId(e.target.value);
                   setShelfFullError(null);
                 }}
-                className={`flex-1 sm:flex-none rounded-md ui-surface-input border px-2.5 py-1.5 sm:py-1 text-base sm:text-xs transition ${
+                className={`flex-1 max-sm:min-w-0 sm:flex-none rounded-md ui-surface-input border px-2.5 py-1.5 sm:py-1 text-base sm:text-xs transition ${
                   selectedStatus?.isFull || shelfFullError
                     ? '!border-red-500 ring-1 ring-red-500/40'
                     : selectedStatus?.isNearlyFull
@@ -938,6 +951,7 @@ export function BookSearchModal({
           </>
         ) : activeTab === 'scan' ? (
           <ShelfPhotoScanner
+            scanner={phone ? scanner : null}
             bookshelf={bookshelf}
             targetCompartmentId={targetCompartmentId}
             ownedKeys={ownedKeys}
@@ -951,6 +965,7 @@ export function BookSearchModal({
           <form
             data-testid="manual-book-modal"
             onSubmit={handleManualSubmit}
+            onInvalid={() => setExtraFields(true)}
             className="flex-1 overflow-y-auto library-scroll p-4 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4"
           >
             {manualError && (
@@ -965,10 +980,11 @@ export function BookSearchModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs uppercase tracking-wider ui-text-muted mb-1.5">
+                <label htmlFor="manual-title" className="block text-xs uppercase tracking-wider ui-text-muted mb-1.5">
                   Book Title *
                 </label>
                 <input
+                  id="manual-title"
                   ref={manualTitleInputRef}
                   type="text"
                   required
@@ -981,10 +997,11 @@ export function BookSearchModal({
               </div>
 
               <div>
-                <label className="block text-xs uppercase tracking-wider ui-text-muted mb-1.5">
+                <label htmlFor="manual-author" className="block text-xs uppercase tracking-wider ui-text-muted mb-1.5">
                   Author(s) (comma separated)
                 </label>
                 <input
+                  id="manual-author"
                   type="text"
                   data-testid="manual-author-input"
                   value={authorsText}
@@ -995,129 +1012,149 @@ export function BookSearchModal({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="col-span-2 sm:col-span-2">
-                <label className="block text-xs uppercase tracking-wider ui-text-muted mb-1.5">
-                  Format
-                </label>
-                <select
-                  value={format}
-                  onChange={(e) => setFormat(e.target.value as BookFormat)}
-                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm"
-                >
-                  <option value="hardcover">Hardcover</option>
-                  <option value="trade-paperback">Trade Paperback</option>
-                  <option value="mass-market">Mass-Market Paperback</option>
-                  <option value="quarto">Tall Folio / Art Book</option>
-                  <option value="pocket">Pocket Edition</option>
-                </select>
-              </div>
+            {phone && (
+              <button
+                type="button"
+                className="flex w-full items-center justify-between rounded-lg border px-3 ui-surface-card text-sm"
+                aria-controls="edition-fields"
+                aria-expanded={extraFields}
+                onClick={() => setExtraFields(!extraFields)}
+              >
+                Optional edition details
+                <ChevronRight size={16} className={extraFields ? 'rotate-90' : ''} />
+              </button>
+            )}
+            <div id="edition-fields" hidden={phone && !extraFields} className="space-y-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="col-span-2 sm:col-span-2">
+                  <label htmlFor="manual-format" className="block text-xs uppercase tracking-wider ui-text-muted mb-1.5">
+                    Format
+                  </label>
+                  <select
+                    id="manual-format"
+                    value={format}
+                    onChange={(e) => setFormat(e.target.value as BookFormat)}
+                    className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm"
+                  >
+                    <option value="hardcover">Hardcover</option>
+                    <option value="trade-paperback">Trade Paperback</option>
+                    <option value="mass-market">Mass-Market Paperback</option>
+                    <option value="quarto">Tall Folio / Art Book</option>
+                    <option value="pocket">Pocket Edition</option>
+                  </select>
+                </div>
 
-              <div>
-                <label className="block text-xs uppercase tracking-wider ui-text-muted mb-1.5">
-                  Pages
-                </label>
-                <input
-                  type="number"
-                  min={16}
-                  max={3000}
-                  value={pageCount}
-                  onChange={(e) => setPageCount(e.target.value)}
-                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase tracking-wider ui-text-muted mb-1.5">
-                  Year
-                </label>
-                <input
-                  type="text"
-                  value={publicationDate}
-                  onChange={(e) => setPublicationDate(e.target.value)}
-                  placeholder="2006"
-                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label className="block text-xs uppercase tracking-wider ui-text-muted mb-1.5">
-                  Publisher
-                </label>
-                <input
-                  type="text"
-                  value={publisher}
-                  onChange={(e) => setPublisher(e.target.value)}
-                  placeholder="Optional"
-                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs uppercase tracking-wider ui-text-muted mb-1.5">
-                  ISBN (optional)
-                </label>
-                <input
-                  type="text"
-                  value={isbn}
-                  onChange={(e) => setIsbn(e.target.value)}
-                  placeholder="10 or 13 digits"
-                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm"
-                />
-              </div>
-            </div>
-
-            {/* Optional Spine Color & Cover Upload */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border ui-surface-card p-3">
-              <label className="inline-flex items-center gap-2 text-xs ui-text-secondary cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={useCustomColor}
-                  onChange={(e) => setUseCustomColor(e.target.checked)}
-                  className="accent-[#c89d54]"
-                />
-                <span>Custom Spine Color</span>
-                {useCustomColor && (
+                <div>
+                  <label htmlFor="manual-pages" className="block text-xs uppercase tracking-wider ui-text-muted mb-1.5">
+                    Pages
+                  </label>
                   <input
-                    type="color"
-                    value={spineColor}
-                    onChange={(e) => setSpineColor(e.target.value)}
-                    className="w-7 h-6 rounded border border-current/25 bg-transparent cursor-pointer"
+                    id="manual-pages"
+                    type="number"
+                    min={16}
+                    max={3000}
+                    value={pageCount}
+                    onChange={(e) => setPageCount(e.target.value)}
+                    className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm"
                   />
-                )}
-              </label>
+                </div>
 
-              <label className="inline-flex items-center gap-1.5 rounded-md border ui-surface-input hover:border-[#cfa458] px-3 py-2 sm:px-2.5 sm:py-1.5 text-xs ui-text-secondary cursor-pointer">
-                <Upload className="w-3.5 h-3.5 text-[#c89d54]" />
-                {uploadedCoverUrl ? 'Cover Attached ✓' : 'Upload Cover Image'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => handleUploadCover(e.target.files?.[0])}
+                <div>
+                  <label htmlFor="manual-year" className="block text-xs uppercase tracking-wider ui-text-muted mb-1.5">
+                    Year
+                  </label>
+                  <input
+                    id="manual-year"
+                    type="text"
+                    value={publicationDate}
+                    onChange={(e) => setPublicationDate(e.target.value)}
+                    placeholder="2006"
+                    className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label htmlFor="manual-publisher" className="block text-xs uppercase tracking-wider ui-text-muted mb-1.5">
+                    Publisher
+                  </label>
+                  <input
+                    id="manual-publisher"
+                    type="text"
+                    value={publisher}
+                    onChange={(e) => setPublisher(e.target.value)}
+                    placeholder="Optional"
+                    className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="manual-isbn" className="block text-xs uppercase tracking-wider ui-text-muted mb-1.5">
+                    ISBN (optional)
+                  </label>
+                  <input
+                    id="manual-isbn"
+                    type="text"
+                    value={isbn}
+                    onChange={(e) => setIsbn(e.target.value)}
+                    placeholder="10 or 13 digits"
+                    className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm"
+                  />
+                </div>
+              </div>
+
+              {/* Optional Spine Color & Cover Upload */}
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border ui-surface-card p-3">
+                <label className="inline-flex items-center gap-2 text-xs ui-text-secondary cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={useCustomColor}
+                    onChange={(e) => setUseCustomColor(e.target.checked)}
+                    className="accent-[#c89d54]"
+                  />
+                  <span>Custom Spine Color</span>
+                  {useCustomColor && (
+                    <input
+                      type="color"
+                      value={spineColor}
+                      onChange={(e) => setSpineColor(e.target.value)}
+                      className="w-7 h-6 rounded border border-current/25 bg-transparent cursor-pointer"
+                    />
+                  )}
+                </label>
+
+                <label className="inline-flex items-center gap-1.5 rounded-md border ui-surface-input hover:border-[#cfa458] px-3 py-2 sm:px-2.5 sm:py-1.5 text-xs ui-text-secondary cursor-pointer">
+                  <Upload className="w-3.5 h-3.5 text-[#c89d54]" />
+                  {uploadedCoverUrl ? 'Cover Attached ✓' : 'Upload Cover Image'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => handleUploadCover(e.target.files?.[0])}
+                  />
+                </label>
+              </div>
+
+              <div>
+                <label htmlFor="manual-description" className="block text-xs uppercase tracking-wider ui-text-muted mb-1.5">
+                  Description / Notes
+                </label>
+                <textarea
+                  id="manual-description"
+                  rows={2}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Optional summary or personal edition notes..."
+                  className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm focus:outline-none focus:border-[#cfa458]"
                 />
-              </label>
-            </div>
+              </div>
 
-            <div>
-              <label className="block text-xs uppercase tracking-wider ui-text-muted mb-1.5">
-                Description / Notes
-              </label>
-              <textarea
-                rows={2}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Optional summary or personal edition notes..."
-                className="w-full rounded-lg ui-surface-input border px-3 py-2 text-base sm:text-sm focus:outline-none focus:border-[#cfa458]"
-              />
             </div>
-
             <div className="pt-2 flex flex-wrap items-center justify-between gap-2.5">
               <button
                 type="button"
                 onClick={() => setActiveTab('search')}
-                className="py-2 sm:py-1 text-xs text-[#c89d54] hover:underline cursor-pointer"
+                className="hidden sm:block py-1 text-xs text-[#c89d54] hover:underline cursor-pointer"
               >
                 ← Back to Search
               </button>

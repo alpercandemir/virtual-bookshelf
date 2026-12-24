@@ -17,6 +17,7 @@ import type {
   WoodFinish,
 } from '@bookshelf/shared';
 import { api } from '../api/client';
+import { lastPhoneShelf } from '../utils/usePhoneShelf';
 import { useAuth } from './AuthContext';
 
 export interface ToastItem {
@@ -134,8 +135,10 @@ export function BookshelfProvider({ children }: { children: React.ReactNode }) {
     try {
       const res = await api.getBookshelves();
       setBookshelves(res.bookshelves);
+      const lastShelf = lastPhoneShelf(user.id);
       setActiveBookshelfId((curr) => {
         if (curr && res.bookshelves.some((s) => s.id === curr)) return curr;
+        if (lastShelf && res.bookshelves.some((s) => s.id === lastShelf)) return lastShelf;
         return res.bookshelves[0]?.id ?? null;
       });
     } catch (err) {

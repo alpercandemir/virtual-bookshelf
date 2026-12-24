@@ -41,6 +41,7 @@ import { parseAuthorNameForLastNameSort } from '../../utils/shelfSorting';
 import { ProceduralCover } from '../bookshelf/ProceduralCover';
 
 interface BookRevealModalProps {
+  phone?: boolean;
   shelfBook: ShelfBookDto | null;
   bookshelf: BookshelfDto;
   allBookshelves?: BookshelfDto[];
@@ -95,6 +96,7 @@ function clamp(v: number, min: number, max: number): number {
 }
 
 export function BookRevealModal({
+  phone = false,
   shelfBook,
   bookshelf,
   allBookshelves,
@@ -112,6 +114,7 @@ export function BookRevealModal({
   const [dragging3D, setDragging3D] = useState(false);
   const [showDimensionNote, setShowDimensionNote] = useState(false);
   const [coverFailed, setCoverFailed] = useState(false);
+  const [loadedCover, setLoadedCover] = useState<string>();
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [busy, setBusy] = useState(false);
   const [matchingCover, setMatchingCover] = useState(false);
@@ -531,6 +534,8 @@ export function BookRevealModal({
                   '--book-h': `${book3dH}px`,
                   '--book-d': `${book3dD}px`,
                   '--book-half-d': `${book3dD / 2}px`,
+                  '--book-turn': `${rotY}deg`,
+                  '--book-tilt': `${rotX}deg`,
                   transform: `rotateY(${rotY}deg) rotateX(${rotX}deg)`,
                 } as React.CSSProperties
               }
@@ -540,15 +545,17 @@ export function BookRevealModal({
                 className="book-3d-front"
                 style={{ backgroundColor: appearance.primaryColor }}
               >
-                {coverSrc && !coverFailed ? (
+                {coverSrc && !coverFailed && (
                   <img
                     src={coverSrc}
                     alt={`Front cover of ${book.title}`}
                     draggable={false}
+                    onLoad={() => setLoadedCover(coverSrc)}
                     onError={() => setCoverFailed(true)}
-                    className="w-full h-full object-cover"
+                    className={`w-full h-full object-cover ${phone && loadedCover !== coverSrc ? 'hidden' : ''}`}
                   />
-                ) : (
+                )}
+                {(!coverSrc || coverFailed || (phone && loadedCover !== coverSrc)) && (
                   <ProceduralCover
                     title={book.title}
                     subtitle={book.metadata.subtitle}
@@ -1325,8 +1332,8 @@ export function BookRevealModal({
             )}
           </div>
 
-          {/* Footer: Remove Book (sticky on mobile for quick dismissal) */}
-          <div className="sticky bottom-0 z-20 md:static px-4 sm:px-6 py-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t ui-surface-header flex flex-wrap items-center justify-between gap-3">
+          {/* Keep removal at the end of book details on phones. */}
+          <div className="sm:sticky bottom-0 z-20 md:static px-4 sm:px-6 py-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t ui-surface-header flex flex-wrap items-center justify-between gap-3">
             {!confirmRemove ? (
               <button
                 type="button"
